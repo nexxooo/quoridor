@@ -40,7 +40,12 @@ class Plateau{
     -notifyObservers()
 }
 
-
+class Joueur{
+    -pion : Pion
+    -listeMurs : Murs[*]
+    +deplacerPion(coordonnees : Coordonnees)
+    +placerMur(coordonnees : Coordonnees)
+}
 
 class Observer <<interface>>
 {
@@ -66,11 +71,13 @@ Plateau "belongs to" *--> Mur
 Pion --|> Entite
 Mur --|> Entite
 
+Joueur "use" ..> Pion
+Joueur "use" ..> Mur
 
 Coordonnees "use" ..> Mur
 Coordonnees "use" ..> Pion
 Coordonnees "use" ..> Entite
 
-Observer ..|> AffichageSwing
+AffichageSwing ..|> Observer
 
 @enduml
