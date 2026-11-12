@@ -1,27 +1,76 @@
 @startuml
-'https://plantuml.com/class-diagram
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+hide enum methods
 
-abstract class AbstractList
-abstract AbstractCollection
-interface List
-interface Collection
-
-List <|-- AbstractList
-Collection <|-- AbstractCollection
-
-Collection <|- List
-AbstractCollection <|- AbstractList
-AbstractList <|-- ArrayList
-
-class ArrayList {
-Object[] elementData
-size()
+class Main{
+    +{static}main(arg:String[])
 }
 
-enum TimeUnit {
-DAYS
-HOURS
-MINUTES
+
+package models {
+
+class Pion{
+    -coordonnees : Coordonnees
+    <<create>> Pion()
+    +seDeplacer()
 }
+
+class Mur{
+    -coordonnees : Coordonnees
+    <<create>> Mur()
+    +placerMur()
+}
+
+class Entite {
+    +setCoordonnees(x : Integer, y : Integer)
+}
+
+class Coordonnees{
+    -x : Integer
+    -y : Integer
+}
+
+class Plateau{
+    -listeMurs : Murs[*]
+    -listePion : Pion[*]
+    -taille : Coordonnees
+    <<create>> Plateau()
+    -notifyObservers()
+}
+
+
+
+class Observer <<interface>>
+{
+    +update()
+}
+}
+
+package views{
+    class AffichageSwing{
+    }
+
+}
+
+package controller{
+    class Controller{
+    }
+}
+
+Plateau "> observe" o--> "*\nobservers" Observer
+Plateau "belongs to" *--> Pion
+Plateau "belongs to" *--> Mur
+
+Pion --|> Entite
+Mur --|> Entite
+
+
+Coordonnees "use" ..> Mur
+Coordonnees "use" ..> Pion
+Coordonnees "use" ..> Entite
+
+Observer ..|> AffichageSwing
 
 @enduml
