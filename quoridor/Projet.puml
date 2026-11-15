@@ -11,8 +11,8 @@ class Main {
 package "models" {
 
     class Coordonnees {
-        -m_x : Integer
-        -m_y : Integer
+        -x : Integer
+        -y : Integer
         +<<create>> Coordonnees(x : Integer, y : Integer)
         +getX() : Integer
         +getY() : Integer
@@ -37,7 +37,7 @@ package "models" {
     }
 
     abstract class Joueur <<abstract>> {
-        #m_nom : String
+        #nom : String
         +<<create>> Joueur(nom : String, pion : Pion)
         +deplacerPion(coordonnees : Coordonnees)
         +placerMur(coordonnees : Coordonnees)
@@ -87,6 +87,12 @@ package "models" {
         +removeObserver(observer : Observer)
         -notifyObservers()
     }
+
+    class Partie {
+        +<<create>> Partie(plateau : Plateau, joueurs : Joueur[*])
+        +deplacerPion(cible : Coordonnees) : Boolean
+        +placerMur(cible : Coordonnees) : Boolean
+    }
 }
 
 package "views" {
@@ -98,21 +104,23 @@ package "views" {
 
 package "controllers" {
     class Controller {
-        +<<create>> Controller()
+        +<<create>> Controller(partie : Partie)
+        +deplacerPion(cible : Coordonnees)
+        +placerMur(cible : Coordonnees)
     }
 }
 
 ' Héritage Entite
 Pion -up-|> Entite
 Mur -up-|> Entite
-Entite "1" *--> "1\n-m_coordonnees" Coordonnees : est positionnee sur >
+Entite "1" *--> "1\n-coordonnees" Coordonnees : est positionnee sur >
 
 ' Héritage Joueur & Strategy IA
 JoueurHumain -up-|> Joueur
 JoueurOrdi -up-|> Joueur
-Joueur "1" o--> "1\n-m_pion" Pion : controle >
-Joueur "1" *--> "0..*\n-m_listeMurs" Mur : possede >
-JoueurOrdi "1" o--> "1\n-m_strategie" StrategieIA : delegue a >
+Joueur "1" o--> "1\n-pion" Pion : controle >
+Joueur "1" *--> "0..*\n-listeMurs" Mur : possede >
+JoueurOrdi "1" o--> "1\n-strategie" StrategieIA : delegue a >
 StrategieIANiveau1 -up[dashed]-|> StrategieIA
 StrategieIANiveau2 -up[dashed]-|> StrategieIA
 StrategieIANiveau3 -up[dashed]-|> StrategieIA
@@ -128,13 +136,21 @@ JoueurFactory ..> StrategieIANiveau2 : <<instantiate>>
 JoueurFactory ..> StrategieIANiveau3 : <<instantiate>>
 
 ' Plateau & Observer
-Plateau "1" *--> "0..*\n-m_listePions" Pion : contient >
-Plateau "1" *--> "0..*\n-m_listeMurs" Mur : contient >
-Plateau "1" *--> "1\n-m_taille" Coordonnees : est dimensionne par >
-Plateau "1" o--> "*\n-m_observers" Observer : notifie >
+Plateau "1" *--> "0..*\n-listePions" Pion : contient >
+Plateau "1" *--> "0..*\n-listeMurs" Mur : contient >
+Plateau "1" *--> "1\n-taille" Coordonnees : est dimensionne par >
+Plateau "1" o--> "*\n-observers" Observer : notifie >
+
+' Partie
+Partie "1" *--> "1\n-plateau" Plateau : gere >
+Partie "1" *--> "2..5\n-joueurs" Joueur : fait jouer >
+Partie ..> Coordonnees : <<use>>
 
 ' MVC
 AffichageSwing ..|> Observer
+Controller "1" o--> "1\n-partie" Partie : pilote >
+Controller ..> Coordonnees : <<use>>
+Main ..> Partie : <<instantiate>>
 Main ..> Controller : <<instantiate>>
 Main ..> AffichageSwing : <<instantiate>>
 
