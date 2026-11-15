@@ -1,83 +1,126 @@
 @startuml
-skinparam style strictuml
 skinparam classAttributeIconSize 0
 skinparam classFontStyle Bold
-hide enum methods
+skinparam style strictuml
+hide empty members
 
-class Main{
-    +{static}main(arg:String[])
+class Main {
+    +{static} main(args : String[*])
 }
 
+package "models" {
 
-package models {
-
-class Pion{
-    -coordonnees : Coordonnees
-    <<create>> Pion()
-    +seDeplacer()
-}
-
-class Mur{
-    -coordonnees : Coordonnees
-    <<create>> Mur()
-    +placerMur()
-}
-
-class Entite {
-    +setCoordonnees(x : Integer, y : Integer)
-}
-
-class Coordonnees{
-    -x : Integer
-    -y : Integer
-}
-
-class Plateau{
-    -listeMurs : Murs[*]
-    -listePion : Pion[*]
-    -taille : Coordonnees
-    <<create>> Plateau()
-    -notifyObservers()
-}
-
-class Joueur{
-    -pion : Pion
-    -listeMurs : Murs[*]
-    +deplacerPion(coordonnees : Coordonnees)
-    +placerMur(coordonnees : Coordonnees)
-}
-
-class Observer <<interface>>
-{
-    +update()
-}
-}
-
-package views{
-    class AffichageSwing{
+    class Coordonnees {
+        -m_x : Integer
+        -m_y : Integer
+        +<<create>> Coordonnees(x : Integer, y : Integer)
+        +getX() : Integer
+        +getY() : Integer
+        +setX(x : Integer)
+        +setY(y : Integer)
     }
 
-}
+    abstract class Entite <<abstract>> {
+        +<<create>> Entite(coordonnees : Coordonnees)
+        +getCoordonnees() : Coordonnees
+        +setCoordonnees(x : Integer, y : Integer)
+    }
 
-package controller{
-    class Controller{
+    class Pion {
+        +<<create>> Pion(coordonnees : Coordonnees)
+        +seDeplacer(cible : Coordonnees)
+    }
+
+    class Mur {
+        +<<create>> Mur(coordonnees : Coordonnees)
+        +placerMur(cible : Coordonnees)
+    }
+
+    abstract class Joueur <<abstract>> {
+        #m_nom : String
+        +<<create>> Joueur(nom : String, pion : Pion)
+        +deplacerPion(coordonnees : Coordonnees)
+        +placerMur(coordonnees : Coordonnees)
+    }
+
+    class JoueurHumain {
+        +<<create>> JoueurHumain(nom : String, pion : Pion)
+    }
+
+    class JoueurOrdi {
+        +<<create>> JoueurOrdi(nom : String, pion : Pion, strategie : StrategieIA)
+        +jouerTour(plateau : Plateau)
+    }
+
+    interface StrategieIA <<interface>> {
+        +{abstract} jouerTour(plateau : Plateau, ordi : JoueurOrdi)
+    }
+
+    class StrategieIANiveau1 {
+        +<<create>> StrategieIANiveau1()
+        +jouerTour(plateau : Plateau, ordi : JoueurOrdi)
+    }
+
+    class StrategieIANiveau2 {
+        +<<create>> StrategieIANiveau2()
+        +jouerTour(plateau : Plateau, ordi : JoueurOrdi)
+    }
+
+    class StrategieIANiveau3 {
+        +<<create>> StrategieIANiveau3()
+        +jouerTour(plateau : Plateau, ordi : JoueurOrdi)
+    }
+
+    interface Observer <<interface>> {
+        +{abstract} update()
+    }
+
+    class Plateau {
+        +<<create>> Plateau(taille : Coordonnees)
+        +addObserver(observer : Observer)
+        +removeObserver(observer : Observer)
+        -notifyObservers()
     }
 }
 
-Plateau "> observe" o--> "*\nobservers" Observer
-Plateau "belongs to" *--> Pion
-Plateau "belongs to" *--> Mur
+package "views" {
+    class AffichageSwing {
+        +<<create>> AffichageSwing()
+        +update()
+    }
+}
 
-Pion --|> Entite
-Mur --|> Entite
+package "controllers" {
+    class Controller {
+        +<<create>> Controller()
+    }
+}
 
-Joueur "use" ..> Pion
-Joueur "use" ..> Mur
+' Héritage Entite
+Pion -up-|> Entite
+Mur -up-|> Entite
+Entite "1" *--> "1\n-m_coordonnees" Coordonnees : est positionnee sur >
 
-Coordonnees "use" ..> Mur
-Coordonnees "use" ..> Pion
-Coordonnees "use" ..> Entite
+' Héritage Joueur & Strategy IA
+JoueurHumain -up-|> Joueur
+JoueurOrdi -up-|> Joueur
+Joueur "1" o--> "1\n-m_pion" Pion : controle >
+Joueur "1" *--> "0..*\n-m_listeMurs" Mur : possede >
+JoueurOrdi "1" o--> "1\n-m_strategie" StrategieIA : delegue a >
+StrategieIANiveau1 -up[dashed]-|> StrategieIA
+StrategieIANiveau2 -up[dashed]-|> StrategieIA
+StrategieIANiveau3 -up[dashed]-|> StrategieIA
+StrategieIA ..> Plateau : <<use>>
 
+' Plateau & Observer
+Plateau "1" *--> "0..*\n-m_listePions" Pion : contient >
+Plateau "1" *--> "0..*\n-m_listeMurs" Mur : contient >
+Plateau "1" *--> "1\n-m_taille" Coordonnees : est dimensionne par >
+Plateau "1" o--> "*\n-m_observers" Observer : notifie >
+
+' MVC
 AffichageSwing ..|> Observer
+Main ..> Controller : <<instantiate>>
+Main ..> AffichageSwing : <<instantiate>>
 
 @enduml
