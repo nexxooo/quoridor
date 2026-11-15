@@ -71,6 +71,12 @@ package "models" {
         +jouerTour(plateau : Plateau, ordi : JoueurOrdi)
     }
 
+    class JoueurFactory {
+        +<<create>> JoueurFactory()
+        +creerJoueurHumain(nom : String, depart : Coordonnees, nbMurs : Integer) : Joueur
+        +creerJoueurOrdi(nom : String, depart : Coordonnees, nbMurs : Integer, niveauIA : Integer) : Joueur
+    }
+
     interface Observer <<interface>> {
         +{abstract} update()
     }
@@ -111,6 +117,15 @@ StrategieIANiveau1 -up[dashed]-|> StrategieIA
 StrategieIANiveau2 -up[dashed]-|> StrategieIA
 StrategieIANiveau3 -up[dashed]-|> StrategieIA
 StrategieIA ..> Plateau : <<use>>
+
+' Factory Joueur
+JoueurFactory ..> JoueurHumain : <<instantiate>>
+JoueurFactory ..> JoueurOrdi : <<instantiate>>
+JoueurFactory ..> Pion : <<instantiate>>
+JoueurFactory ..> Mur : <<instantiate>>
+JoueurFactory ..> StrategieIANiveau1 : <<instantiate>>
+JoueurFactory ..> StrategieIANiveau2 : <<instantiate>>
+JoueurFactory ..> StrategieIANiveau3 : <<instantiate>>
 
 ' Plateau & Observer
 Plateau "1" *--> "0..*\n-m_listePions" Pion : contient >
