@@ -18,7 +18,8 @@ class Pion{
 }
 
 class Mur{
-    -coordonnees : Coordonnees
+    -debut : Coordonnees
+    -fin : Coordonnees
     <<create>> Mur()
     +placerMur()
 }
