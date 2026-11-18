@@ -47,29 +47,7 @@ package "models" {
         +<<create>> JoueurHumain(nom : String, pion : Pion)
     }
 
-    class JoueurOrdi {
-        +<<create>> JoueurOrdi(nom : String, pion : Pion, strategie : StrategieIA)
-        +jouerTour(plateau : Plateau)
-    }
 
-    interface StrategieIA <<interface>> {
-        +{abstract} jouerTour(plateau : Plateau, ordi : JoueurOrdi)
-    }
-
-    class StrategieIANiveau1 {
-        +<<create>> StrategieIANiveau1()
-        +jouerTour(plateau : Plateau, ordi : JoueurOrdi)
-    }
-
-    class StrategieIANiveau2 {
-        +<<create>> StrategieIANiveau2()
-        +jouerTour(plateau : Plateau, ordi : JoueurOrdi)
-    }
-
-    class StrategieIANiveau3 {
-        +<<create>> StrategieIANiveau3()
-        +jouerTour(plateau : Plateau, ordi : JoueurOrdi)
-    }
 
     class JoueurFactory {
         +<<create>> JoueurFactory()
@@ -117,23 +95,16 @@ Entite "1" *--> "1\n-coordonnees" Coordonnees : est positionnee sur >
 
 ' Héritage Joueur & Strategy IA
 JoueurHumain -up-|> Joueur
-JoueurOrdi -up-|> Joueur
+
 Joueur "1" o--> "1\n-pion" Pion : controle >
 Joueur "1" *--> "0..*\n-listeMurs" Mur : possede >
-JoueurOrdi "1" o--> "1\n-strategie" StrategieIA : delegue a >
-StrategieIANiveau1 -up[dashed]-|> StrategieIA
-StrategieIANiveau2 -up[dashed]-|> StrategieIA
-StrategieIANiveau3 -up[dashed]-|> StrategieIA
-StrategieIA ..> Plateau : <<use>>
 
 ' Factory Joueur
 JoueurFactory ..> JoueurHumain : <<instantiate>>
-JoueurFactory ..> JoueurOrdi : <<instantiate>>
+
 JoueurFactory ..> Pion : <<instantiate>>
 JoueurFactory ..> Mur : <<instantiate>>
-JoueurFactory ..> StrategieIANiveau1 : <<instantiate>>
-JoueurFactory ..> StrategieIANiveau2 : <<instantiate>>
-JoueurFactory ..> StrategieIANiveau3 : <<instantiate>>
+
 
 ' Plateau & Observer
 Plateau "1" *--> "0..*\n-listePions" Pion : contient >
