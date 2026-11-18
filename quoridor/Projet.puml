@@ -91,13 +91,13 @@ package "controllers" {
 ' Héritage Entite
 Pion -up-|> Entite
 Mur -up-|> Entite
-Entite "1" *--> "1\n-coordonnees" Coordonnees : est positionnee sur >
+Entite *--> "-coordonnees" Coordonnees : est positionnee sur >
 
 ' Héritage Joueur & Strategy IA
 JoueurHumain -up-|> Joueur
 
-Joueur "1" o--> "1\n-pion" Pion : controle >
-Joueur "1" *--> "0..*\n-listeMurs" Mur : possede >
+Joueur o--> "-pion" Pion : controle >
+Joueur *--> "0..*\n-listeMurs" Mur : possede >
 
 ' Factory Joueur
 JoueurFactory ..> JoueurHumain : <<instantiate>>
@@ -107,19 +107,19 @@ JoueurFactory ..> Mur : <<instantiate>>
 
 
 ' Plateau & Observer
-Plateau "1" *--> "0..*\n-listePions" Pion : contient >
-Plateau "1" *--> "0..*\n-listeMurs" Mur : contient >
-Plateau "1" *--> "1\n-taille" Coordonnees : est dimensionne par >
-Plateau "1" o--> "*\n-observers" Observer : notifie >
+Plateau *--> "0..*\n-listePions" Pion : contient >
+Plateau *--> "0..*\n-listeMurs" Mur : contient >
+Plateau *--> "-taille" Coordonnees : est dimensionne par >
+Plateau o--> "*\n-observers" Observer : notifie >
 
 ' Partie
-Partie "1" *--> "1\n-plateau" Plateau : gere >
-Partie "1" *--> "2..5\n-joueurs" Joueur : fait jouer >
+Partie *--> "-plateau" Plateau : gere >
+Partie *--> "2..5\n-joueurs" Joueur : fait jouer >
 Partie ..> Coordonnees : <<use>>
 
 ' MVC
 AffichageSwing ..|> Observer
-Controller "1" o--> "1\n-partie" Partie : pilote >
+Controller o--> "-partie" Partie : pilote >
 Controller ..> Coordonnees : <<use>>
 Main ..> Partie : <<instantiate>>
 Main ..> Controller : <<instantiate>>
