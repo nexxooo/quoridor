@@ -69,7 +69,7 @@ package "models" {
         +peutSeDeplacer() : Boolean
         +peutSauter() : Boolean
         +peutDiago() : Boolean
-        +collisionPacmanFantome()
+        +collisionPacmanFantome() :
         +addObserver(observer : Observer)
         +removeObserver(observer : Observer)
         -notifyObservers()
@@ -95,7 +95,6 @@ package "models" {
 
     class Fantome{
         +<<create>> Fantome()
-        +PacmanVu() : Boolean
     }
 
     class PacGomme{
@@ -108,11 +107,12 @@ package "models" {
 
     class ModeClassique{
         +<<create>> ModeClassique()
-
+        +getNomMode() : String
     }
 
     class ModePacman{
         +<<create>> ModePacman()
+        +getNomMode() : String
     }
 }
 
