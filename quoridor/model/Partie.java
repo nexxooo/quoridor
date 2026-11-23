@@ -7,7 +7,11 @@ public class Partie {
     private List<Joueur> joueurs;
     private ModeStrategy strategy;
 
+    // Constructeur
     public Partie(Plateau plateau, List<Joueur> joueurs, ModeStrategy strategy) {
+        this.plateau = plateau;
+        this.joueurs = joueurs;
+        this.strategy = strategy;
     }
 
     public boolean deplacerPion(Coordonnees cible) {
@@ -33,11 +37,11 @@ public class Partie {
     }
 
     public Plateau getPlateau() {
-        return null;
+        return plateau;
     }
 
     public List<Joueur> getJoueurs() {
-        return null;
+        return joueurs;
     }
 
 }
