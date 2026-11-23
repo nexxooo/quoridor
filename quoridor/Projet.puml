@@ -11,10 +11,6 @@ class Main {
 package "models" {
 
     class Coordonnees {
-        +{static} HAUT : Coordonnees
-        +{static} BAS : Coordonnees
-        +{static} GAUCHE : Coordonnees
-        +{static} DROITE : Coordonnees
         -x : Integer
         -y : Integer
         +<<create>> Coordonnees(x : Integer, y : Integer)
@@ -69,11 +65,15 @@ package "models" {
         +estDansGrille(c : Coordonnees) : Boolean
         +estCaseLibre(c : Coordonnees) : Boolean
         +aUnMurEntre(c1 : Coordonnees, c2 : Coordonnees) : Boolean
-        +aPacGomme(c : Coordonnees) : Boolean
-        +collisionPacmanFantome()
         +addObserver(observer : Observer)
         +removeObserver(observer : Observer)
         -notifyObservers()
+    }
+
+    class PlateauPacman {
+        +<<create>> PlateauPacman(taille : Integer)
+        +aPacGomme(c : Coordonnees) : Boolean
+        +collisionPacmanFantome()
     }
 
     class Partie {
@@ -178,7 +178,7 @@ Mur "1" *--> "1\n-coordonneesFin" Coordonnees : se termine sur >
 JoueurHumain -up-|> Joueur
 
 Joueur "1" *--> "1\n-pion" Pion : controle >
-Joueur "1" o--> "0..*\n-listeMurs" Mur : possede >
+Joueur "1" o--> "0..12\n-listeMurs" Mur : possede >
 
 Pacman --|> Pion
 Fantome --|> Pion
@@ -199,9 +199,10 @@ ModePacman ..> Mur : <<instantiate>>
 Partie "1" o--> "1\n-strategy" ModeStrategy : utilise >
 
 ' Plateau & Observer
-Plateau "1" o--> "0..*\n-listePions" Pion : contient >
-Plateau "1" o--> "0..*\n-listeMurs" Mur : contient >
-Plateau "1" o--> "0..4\n-listePacGommes" PacGomme : contient >
+PlateauPacman -up-|> Plateau
+Plateau "1" o--> "0..5\n-listePions" Pion : contient >
+Plateau "1" o--> "0..12\n-listeMurs" Mur : contient >
+PlateauPacman "1" o--> "0..4\n-listePacGommes" PacGomme : contient >
 Plateau "1" o--> "*\n-observers" Observer : notifie >
 
 ' Partie
