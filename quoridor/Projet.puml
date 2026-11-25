@@ -98,14 +98,16 @@ package "models" {
         -estElimine : Boolean
         +<<create>> Fantome(coordonnees : Coordonnees)
         +getDeplacementsValides(plateau : Plateau) : Coordonnees[*]
-        +isEstFrenetique() : Boolean
+        +getEstFrenetique() : Boolean
+        +getEstElimine() : Boolean
         +setEstFrenetique(frenetique : Boolean)
+        +setEstElimine(elimine : Boolean)
     }
 
     class PacGomme {
         -estMangee : Boolean
         +<<create>> PacGomme(coordonnees : Coordonnees)
-        +isEstMangee() : Boolean
+        +estMangee() : Boolean
         +manger()
     }
 

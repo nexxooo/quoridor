@@ -8,9 +8,11 @@ public class Pion extends Entite{
     }
 
     public void seDeplacer(Coordonnees cible) {
+
     }
 
     public List<Coordonnees> getDeplacementsValides(Plateau plateau) {
+
         return null;
     }
 }
