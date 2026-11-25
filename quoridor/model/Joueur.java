@@ -13,17 +13,29 @@ public abstract class Joueur {
     }
 
     public void deplacerPion(Coordonnees coordonnees) {
+
     }
 
     public void placerMur(Coordonnees debut, Coordonnees fin) {
+
+    }
+
+    // EN COURS : VOIR COMMENT ON FAIT POUR STOCKER ET PLACER UN MUR
+    public void ajouterMur(int nbMurs){
+        Coordonnees nulles = new Coordonnees(0, 0);
+
+        for (int i = 0; i < nbMurs; i++){
+            Mur m = new Mur(nulles, nulles);
+            listeMurs.add(m);
+        }
     }
 
     public String getNom() {
-        return null;
+        return nom;
     }
 
     public Pion getPion() {
-        return null;
+        return pion;
     }
 
     public List<Mur> getListeMurs() {

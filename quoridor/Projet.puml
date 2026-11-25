@@ -46,6 +46,7 @@ package "models" {
         +<<create>> Joueur(nom : String, pion : Pion)
         +deplacerPion(coordonnees : Coordonnees)
         +placerMur(coordonnees : Coordonnees)
+        +ajouterMur(nbMurs : Integer)
     }
 
     class JoueurHumain {
