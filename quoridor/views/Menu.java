@@ -14,9 +14,9 @@ import javax.swing.JPanel;
 
 public class Menu extends JFrame {
 
-    private static final Color FOND_SOMBRE = new Color(33, 37, 41);
-    private static final Color JAUNE_LOGO = new Color(249, 214, 2);
-    private static final Color ORANGE_LOGO = new Color(229, 78, 39);
+    private final Color FOND_SOMBRE = new Color(33, 37, 41);
+    private final Color JAUNE_LOGO = new Color(249, 214, 2);
+    private final Color ORANGE_LOGO = new Color(229, 78, 39);
 
     private Controller controller;
     private JButton btnModeNormal;
