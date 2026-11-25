@@ -19,7 +19,7 @@ package "models" {
         +setX(x : Integer)
         +setY(y : Integer)
         +multiply(facteur : Integer) : Coordonnees
-        +add(autre : Coordonnees) : Coordonnees
+        +add(terme : Coordonnees) : Coordonnees
     }
 
     abstract class Entite <<abstract>> {
@@ -61,7 +61,6 @@ package "models" {
         -taille : Integer
         +<<create>> Plateau(taille : Integer)
         +reset()
-        +updatePlateau()
         +estDansGrille(c : Coordonnees) : Boolean
         +estCaseLibre(c : Coordonnees) : Boolean
         +aUnMurEntre(c1 : Coordonnees, c2 : Coordonnees) : Boolean
