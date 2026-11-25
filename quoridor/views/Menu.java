@@ -2,17 +2,21 @@ package views;
 
 import controller.Controller;
 
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
+import java.awt.*;
 import java.io.File;
+import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
+
 public class Menu extends JFrame {
+
+    private static final Color FOND_SOMBRE = new Color(33, 37, 41);
+    private static final Color JAUNE_LOGO = new Color(249, 214, 2);
+    private static final Color ORANGE_LOGO = new Color(229, 78, 39);
 
     private Controller controller;
     private JButton btnModeNormal;
@@ -31,6 +35,7 @@ public class Menu extends JFrame {
         setLocationRelativeTo(null);
 
         JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBackground(FOND_SOMBRE);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.anchor = GridBagConstraints.CENTER;
@@ -42,19 +47,18 @@ public class Menu extends JFrame {
         } else {
             logo = new JLabel("QUORIDOR");
             logo.setFont(logo.getFont().deriveFont(52f));
+            logo.setForeground(JAUNE_LOGO);
         }
         gbc.gridy = 0;
         gbc.insets = new Insets(0, 0, 50, 0);
         panel.add(logo, gbc);
 
-        btnModeNormal = new JButton("Mode Normal");
-        btnModeNormal.setFont(btnModeNormal.getFont().deriveFont(24f));
+        btnModeNormal = creerBouton("Mode Normal");
         btnModeNormal.addActionListener(e -> {
             // TODO : déléguer au controller le choix du mode normal
         });
 
-        btnModePacman = new JButton("Mode Pac-Man");
-        btnModePacman.setFont(btnModePacman.getFont().deriveFont(24f));
+        btnModePacman = creerBouton("Mode Pac-Man");
         btnModePacman.addActionListener(e -> {
             // TODO : déléguer au controller le choix du mode Pac-Man
         });
@@ -72,6 +76,17 @@ public class Menu extends JFrame {
         panel.add(btnModePacman, gbc);
 
         setContentPane(panel);
+    }
+
+    private JButton creerBouton(String texte) {
+        JButton bouton = new JButton(texte);
+        bouton.setFont(bouton.getFont().deriveFont(Font.BOLD, 24f));
+        bouton.setBackground(JAUNE_LOGO);
+        bouton.setForeground(FOND_SOMBRE);
+        bouton.setBorder(BorderFactory.createLineBorder(ORANGE_LOGO, 4));
+        bouton.setOpaque(true);
+        bouton.setFocusPainted(false);
+        return bouton;
     }
 
     private ImageIcon chargerLogo() {
