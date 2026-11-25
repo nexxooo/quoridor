@@ -25,12 +25,17 @@ public class Coordonnees {
         this.y = y;
     }
 
+    // Multiplie les coordonnees de l'objet Coordonnees par un facteur et renvoie la classe ainsi modifiée
     public Coordonnees multiply(int facteur) {
-        return null;
+        this.setX(this.getX() * facteur);
+        this.setY(this.getY() * facteur);
+        return this;
     }
 
-    public Coordonnees add(Coordonnees autre) {
-        return null;
+    public Coordonnees add(Coordonnees terme) {
+        this.setX(this.getX() + terme.getX());
+        this.setY(this.getY() + terme.getY());
+        return this;
     }
 
 

@@ -17,9 +17,6 @@ public class Plateau {
     public void reinitialiser() {
     }
 
-    public void updatePlateau() {
-    }
-
     public boolean estDansGrille(Coordonnees c) {
         return false;
     }
