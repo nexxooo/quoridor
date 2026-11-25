@@ -5,10 +5,11 @@ public class Mur extends Entite{
 
     public Mur(Coordonnees debut, Coordonnees fin) {
         super(debut);
+        this.coordonneesFin = fin;
     }
 
     public Coordonnees getCoordonneesFin() {
-        return null;
+        return coordonneesFin;
     }
 
     public boolean bloquePassage(Coordonnees c1, Coordonnees c2) {
