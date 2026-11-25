@@ -19,8 +19,6 @@ public abstract class Entite {
 
     // Compare les coordonnées X et Y de l'entite avec celles entrées en paramètre
     public boolean estA(Coordonnees c) {
-        if (coordonnees.getX() == c.getX() && coordonnees.getY() == c.getY())
-            return true;
-        return false;
+        return coordonnees.getX() == c.getX() && coordonnees.getY() == c.getY();
     }
 }
