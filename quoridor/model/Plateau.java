@@ -12,20 +12,44 @@ public class Plateau {
     public Plateau(int taille) {
         this.taille = taille;
         this.observers = new ArrayList<>();
+        this.listePions = new ArrayList<>();
+        this.listeMurs = new ArrayList<>();
     }
 
+    // on vide le plateau de tous ses murs et ses pions
     public void reinitialiser() {
+        listePions.clear();
+        listeMurs.clear();
     }
 
+    public void ajouterPion(Pion pion){
+        listePions.add(pion);
+    }
+
+    public void ajouterMur(Mur mur){
+        listeMurs.add(mur);
+    }
+
+    // indique par true ou false si les coordonnees sont bien présentes dans la grille
     public boolean estDansGrille(Coordonnees c) {
-        return false;
+        return c.getX() <= taille && c.getY() <= taille;
     }
 
     public boolean estCaseLibre(Coordonnees c) {
-        return false;
+        // Parcours de la liste des pions
+        for (Pion pion : listePions){
+            // Si un des éléments de la liste est sur la même case que la coordonnée entrée en paramètre, la case est occupée (renvoie false)
+            if (pion.getCoordonnees().getX() == c.getX() && pion.getCoordonnees().getY() == c.getY()){
+                return false;
+            }
+        }
+        // Sinon tout va bien, donc on renvoie true
+        return true;
     }
 
+
     public boolean aUnMurEntre(Coordonnees c1, Coordonnees c2) {
+
         return false;
     }
 
@@ -37,7 +61,16 @@ public class Plateau {
         observers.remove(observer);
     }
 
-    private void notifyObservers() {
+    private void notifyObserversMurs() {
+        for (Observer obs : observers){
+            obs.updateMurs();
+        }
+    }
+
+    private void notifyObserversPions() {
+        for (Observer obs : observers){
+            obs.updatePions();
+        }
     }
 
     public int getTaille() {

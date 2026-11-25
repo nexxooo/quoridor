@@ -61,12 +61,15 @@ package "models" {
         -taille : Integer
         +<<create>> Plateau(taille : Integer)
         +reset()
+        +ajouterPion(pion : Pion)
+        +ajouterMur(mur : Mur)
         +estDansGrille(c : Coordonnees) : Boolean
         +estCaseLibre(c : Coordonnees) : Boolean
         +aUnMurEntre(c1 : Coordonnees, c2 : Coordonnees) : Boolean
         +addObserver(observer : Observer)
         +removeObserver(observer : Observer)
-        -notifyObservers()
+        -notifyObserversMurs()
+        -notifyObserversPions()
     }
 
     class PlateauPacman {
