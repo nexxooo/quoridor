@@ -1,3 +1,4 @@
+import model.*;
 import controller.Controller;
 import views.Fin;
 import views.Jeu;

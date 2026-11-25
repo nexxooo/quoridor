@@ -22,12 +22,16 @@ public class Plateau {
         listeMurs.clear();
     }
 
+    // Avant d'ajouter l'élément, vérifie qu'il soit bien dans la grille
     public void ajouterPion(Pion pion){
-        listePions.add(pion);
+        if (estDansGrille(pion.getCoordonnees()))
+            listePions.add(pion);
     }
 
+    // Avant d'ajouter l'élément, vérifie qu'il soit bien dans la grille
     public void ajouterMur(Mur mur){
-        listeMurs.add(mur);
+        if (estDansGrille(mur.getCoordonnees()) && estDansGrille(mur.getCoordonneesFin()))
+            listeMurs.add(mur);
     }
 
     // indique par true ou false si les coordonnees sont bien présentes dans la grille
@@ -39,7 +43,7 @@ public class Plateau {
         // Parcours de la liste des pions
         for (Pion pion : listePions){
             // Si un des éléments de la liste est sur la même case que la coordonnée entrée en paramètre, la case est occupée (renvoie false)
-            if (pion.getCoordonnees().getX() == c.getX() && pion.getCoordonnees().getY() == c.getY()){
+            if (pion.estA(c)){
                 return false;
             }
         }

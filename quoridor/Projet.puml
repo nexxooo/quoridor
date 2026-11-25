@@ -18,8 +18,8 @@ package "models" {
         +getY() : Integer
         +setX(x : Integer)
         +setY(y : Integer)
-        +multiply(facteur : Integer) : Coordonnees
-        +add(terme : Coordonnees) : Coordonnees
+        +multiplie(facteur : Integer) : Coordonnees
+        +additionne(terme : Coordonnees) : Coordonnees
     }
 
     abstract class Entite <<abstract>> {
@@ -74,8 +74,9 @@ package "models" {
 
     class PlateauPacman {
         +<<create>> PlateauPacman(taille : Integer)
-        +aPacGomme(c : Coordonnees) : Boolean
-        +collisionPacmanFantome()
+        +ajouterPacGomme(pacgomme : PacGomme)
+        +aPacGomme(pacgomme : PacGomme) : Boolean
+        +collisionPacmanFantome(p : Pacman, f : Fantome)
     }
 
     class Partie {
