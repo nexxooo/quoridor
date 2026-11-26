@@ -18,6 +18,7 @@ public class Parametre extends JFrame {
     private JRadioButton nbjoueur2;
     private ButtonGroup grp2;
 
+    private JLabel lblMurs;
     private JRadioButton nbmur1;
     private JRadioButton nbmur2;
     private JRadioButton nbmur3;
@@ -26,9 +27,15 @@ public class Parametre extends JFrame {
     private JButton valider;
 
     private Controller controller;
+    private boolean modePacman;
 
     public Parametre(Controller controller) {
+        this(controller, false);
+    }
+
+    public Parametre(Controller controller, boolean modePacman) {
         this.controller = controller;
+        this.modePacman = modePacman;
         setTitle("Quoridor - Paramètres");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(800, 600);
@@ -62,6 +69,8 @@ public class Parametre extends JFrame {
         grp2 = new ButtonGroup();
         grp2.add(nbjoueur1);
         grp2.add(nbjoueur2);
+        nbjoueur1.addActionListener(e -> mettreAJourChoixMurs());
+        nbjoueur2.addActionListener(e -> mettreAJourChoixMurs());
 
         nbmur1 = creerRadio("8", false);
         nbmur2 = creerRadio("10", true);
@@ -107,7 +116,8 @@ public class Parametre extends JFrame {
         gbc.gridy = 3;
         gbc.gridx = 0;
         gbc.insets = new Insets(18, 0, 18, 25);
-        panel.add(creerLabel("Nombre de murs :"), gbc);
+        lblMurs = creerLabel("Nombre de murs :");
+        panel.add(lblMurs, gbc);
 
         gbc.gridx = 1;
         gbc.insets = new Insets(18, 8, 18, 20);
@@ -142,7 +152,25 @@ public class Parametre extends JFrame {
         gbc.insets = new Insets(55, 0, 0, 0);
         panel.add(valider, gbc);
 
+        mettreAJourChoixMurs();
         setContentPane(panel);
+    }
+
+    public void setModePacman(boolean modePacman) {
+        this.modePacman = modePacman;
+        mettreAJourChoixMurs();
+    }
+
+    private void mettreAJourChoixMurs() {
+        boolean actif = !modePacman && nbjoueur1.isSelected();
+        nbmur1.setEnabled(actif);
+        nbmur2.setEnabled(actif);
+        nbmur3.setEnabled(actif);
+        lblMurs.setForeground(actif ? JAUNE_LOGO : Color.GRAY);
+        Color couleurTexte = actif ? Color.WHITE : Color.GRAY;
+        nbmur1.setForeground(couleurTexte);
+        nbmur2.setForeground(couleurTexte);
+        nbmur3.setForeground(couleurTexte);
     }
 
     private JLabel creerLabel(String texte) {
