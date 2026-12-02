@@ -1,4 +1,5 @@
 import controller.Controller;
+import views.Jeu;
 import views.Menu;
 import views.Parametre;
 
@@ -10,7 +11,9 @@ public class Main {
             Controller controller = new Controller();
             //Menu menu = new Menu(controller);
             //menu.setVisible(true);
-            Parametre p = new Parametre(controller);
-            p.setVisible(true);
+            //Parametre p = new Parametre(controller);
+            //p.setVisible(true);
+            Jeu j = new Jeu(controller);
+            j.setVisible(true);
     }
 }
