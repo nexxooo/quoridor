@@ -3,6 +3,7 @@ package views;
 import controller.Controller;
 
 import java.awt.*;
+import java.io.File;
 import javax.swing.*;
 
 public class Jeu extends JFrame {
@@ -115,9 +116,7 @@ public class Jeu extends JFrame {
         btnCase.setMargin(new Insets(0, 0, 0, 0));
         btnCase.setOpaque(true);
         btnCase.setFocusPainted(false);
-        btnCase.addActionListener(e -> {
-            // TODO : appeler controller.deplacerPion(new Coordonnees(x, y))
-        });
+        btnCase.addActionListener(e -> onClicCase(x, y));
         return btnCase;
     }
 
@@ -132,9 +131,7 @@ public class Jeu extends JFrame {
         btnMur.setMargin(new Insets(0, 0, 0, 0));
         btnMur.setOpaque(true);
         btnMur.setFocusPainted(false);
-        btnMur.addActionListener(e -> {
-            // TODO : appeler controller.placerMur(...) selon (x, y) et vertical
-        });
+        btnMur.addActionListener(e -> onClicMur(x, y, vertical));
         return btnMur;
     }
 
@@ -146,6 +143,51 @@ public class Jeu extends JFrame {
         inter.setMaximumSize(dim);
         inter.setBackground(COULEUR_FENTE);
         return inter;
+    }
+
+    private void onClicCase(int x, int y) {
+        // Les coordonnées (x, y) du bouton cliqué sont déjà connues directement ici
+        // TODO : if (controller != null) controller.deplacerPion(new Coordonnees(x, y));
+    }
+
+    private void onClicMur(int x, int y, boolean vertical) {
+        // Les coordonnées (x, y) et l'orientation de la fente cliquée sont déjà connues ici
+        // TODO : if (controller != null) controller.placerMur(...);
+    }
+
+    public void placerPion(int x, int y, String nomImage) {
+        if (estDansGrille(x, y)) {
+            cases[y][x].setIcon(chargerIcone(nomImage));
+        }
+    }
+
+    public void retirerPion(int x, int y) {
+        if (estDansGrille(x, y)) {
+            cases[y][x].setIcon(null);
+        }
+    }
+
+    public void viderPions() {
+        for (int y = 0; y < taille; y++) {
+            for (int x = 0; x < taille; x++) {
+                cases[y][x].setIcon(null);
+            }
+        }
+    }
+
+    private boolean estDansGrille(int x, int y) {
+        return x >= 0 && x < taille && y >= 0 && y < taille;
+    }
+
+    private ImageIcon chargerIcone(String nomFichier) {
+        File fichier = new File("img/" + nomFichier);
+        if (!fichier.exists()) {
+            fichier = new File("../img/" + nomFichier);
+        }
+        if (fichier.exists()) {
+            return new ImageIcon(fichier.getPath());
+        }
+        return null;
     }
 
     public void updatePions() {

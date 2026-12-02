@@ -14,6 +14,8 @@ public class Main {
             //Parametre p = new Parametre(controller);
             //p.setVisible(true);
             Jeu j = new Jeu(controller);
+            j.placerPion(0,0,"pion_jaune.png");
             j.setVisible(true);
+
     }
 }
