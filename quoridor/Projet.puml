@@ -128,7 +128,7 @@ package "models" {
     }
 
     class ModeClassique {
-        -positionsDepart : Map<Pion, Coordonnees>
+        -positionsDepart : Pion[*]
         +<<create>> ModeClassique()
         +getNomMode() : String
         +enregistrerPosition(plateau : Plateau)

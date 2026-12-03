@@ -14,8 +14,10 @@ public class Mur extends Entite{
 
 
     public void setCoordonneesFin(int x, int y){
-        this.coordonneesFin.setX(x);
-        this.coordonneesFin.setY(y);
+        if (coordonneesFin != null) {
+            this.coordonneesFin.setX(x);
+            this.coordonneesFin.setY(y);
+        }
     }
 
 
