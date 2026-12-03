@@ -84,13 +84,18 @@ package "models" {
     }
 
     class Partie {
-        -joueurActif : Integer
+        -indexJoueurActif : Integer
+        -partieFinie : Boolean
         +<<create>> Partie(plateau : Plateau, joueurs : Joueur[*], strategy : ModeStrategy)
         +deplacerPion(cible : Coordonnees) : Boolean
+        +passerAuJoueurSuivant()
         +placerMur(debut : Coordonnees, fin : Coordonnees) : Boolean
         +estFini() : Boolean
-        +finPartie()
+        +setPartieFinie()
         +switchStrategy(strategy : ModeStrategy)
+        +getJoueurActif() : Joueur
+        +getPlateau() : Plateau
+        +getJoueurs() : Joueur[*]
     }
 
     class Pacman {
