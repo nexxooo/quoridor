@@ -53,7 +53,13 @@ public class Plateau {
 
 
     public boolean aUnMurEntre(Coordonnees c1, Coordonnees c2) {
+        if (c1 == null || c2 == null)
+            return false;
 
+        for (Mur mur : listeMurs){
+            if (mur.bloquePassage(c1, c2))
+                return true;
+        }
         return false;
     }
 

@@ -23,13 +23,15 @@ public class Partie {
     }
 
     public boolean estFini() {
-        return false;
+        // les conditions de fins sont différentes en fonction du mode
+        return strategy.estFini(plateau, joueurs);
     }
 
     public void finPartie() {
     }
 
     public void switchStrategy(ModeStrategy strategy) {
+        this.strategy = strategy;
     }
 
     public Joueur getJoueurActif() {

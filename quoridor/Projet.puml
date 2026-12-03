@@ -38,19 +38,16 @@ package "models" {
     class Mur {
         +<<create>> Mur(debut : Coordonnees, fin : Coordonnees)
         +getCoordonneesFin() : Coordonnees
+        +setCoordonneesFin(x : Integer, y : Integer)
         +bloquePassage(c1 : Coordonnees, c2 : Coordonnees) : Boolean
     }
 
-    abstract class Joueur <<abstract>> {
+    class Joueur <<abstract>> {
         #nom : String
         +<<create>> Joueur(nom : String, pion : Pion)
         +deplacerPion(coordonnees : Coordonnees)
         +placerMur(coordonnees : Coordonnees)
         +ajouterMur(nbMurs : Integer)
-    }
-
-    class JoueurHumain {
-        +<<create>> JoueurHumain(nom : String, pion : Pion)
     }
 
     interface Observer <<interface>> {
@@ -118,7 +115,6 @@ package "models" {
 
     interface ModeStrategy <<interface>> {
         +{abstract} getNomMode() : String
-        +{abstract} initialiserPartie(plateau : Plateau, joueurs : Joueur[*])
         +{abstract} deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
         +{abstract} placerMur(plateau : Plateau, joueur : Joueur, debut : Coordonnees, fin : Coordonnees) : Boolean
         +{abstract} estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
@@ -127,7 +123,6 @@ package "models" {
     class ModeClassique {
         +<<create>> ModeClassique()
         +getNomMode() : String
-        +initialiserPartie(plateau : Plateau, joueurs : Joueur[*])
         +deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
         +placerMur(plateau : Plateau, joueur : Joueur, debut : Coordonnees, fin : Coordonnees) : Boolean
         +estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
@@ -136,7 +131,6 @@ package "models" {
     class ModePacman {
         +<<create>> ModePacman()
         +getNomMode() : String
-        +initialiserPartie(plateau : Plateau, joueurs : Joueur[*])
         +deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
         +placerMur(plateau : Plateau, joueur : Joueur, debut : Coordonnees, fin : Coordonnees) : Boolean
         +estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
@@ -180,8 +174,6 @@ Mur -up-|> Entite
 Entite "1" *--> "1\n-coordonnees" Coordonnees : est positionnee sur >
 Mur "1" *--> "1\n-coordonneesFin" Coordonnees : se termine sur >
 
-' Héritage Joueur
-JoueurHumain -up-|> Joueur
 
 Joueur "1" *--> "1\n-pion" Pion : controle >
 Joueur "1" o--> "0..12\n-listeMurs" Mur : possede >
@@ -197,6 +189,7 @@ ModeClassique ..|> ModeStrategy
 ModePacman ..|> ModeStrategy
 ModeClassique ..> Pion : <<instantiate>>
 ModeClassique ..> Mur : <<instantiate>>
+ModeClassique ..> Coordonnees : <<use>>
 ModePacman ..> Pacman : <<instantiate>>
 ModePacman ..> Fantome : <<instantiate>>
 ModePacman ..> PacGomme : <<instantiate>>
