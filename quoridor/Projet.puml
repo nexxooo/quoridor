@@ -44,10 +44,16 @@ package "models" {
 
     class Joueur <<abstract>> {
         #nom : String
+        -nombreDeplacements : Integer
         +<<create>> Joueur(nom : String, pion : Pion)
         +deplacerPion(coordonnees : Coordonnees)
         +placerMur(coordonnees : Coordonnees)
         +ajouterMur(nbMurs : Integer)
+        +getNom() : String
+        +getPion() : Pion
+        +getListeMurs() : Mur[*]
+        +getNombreMursRestants() : Integer
+        +getNombreDeplacements() : Integer
     }
 
     interface Observer <<interface>> {
