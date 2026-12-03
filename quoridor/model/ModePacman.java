@@ -2,13 +2,9 @@ package model;
 
 import java.util.List;
 
-public class ModePacman {
+public class ModePacman implements ModeStrategy{
     public String getNomMode(){
-        return null;
-    }
-
-    public void initialiserPartie(Plateau plateau, List<Joueur> joueurs){
-
+        return "Pacman";
     }
 
     public Boolean deplacerPion(Plateau plateau, Pion pion, Coordonnees cible){

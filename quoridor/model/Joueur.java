@@ -2,7 +2,7 @@ package model;
 
 import java.util.List;
 
-public abstract class Joueur {
+public class Joueur {
     protected String nom;
     private Pion pion;
     private List<Mur> listeMurs;
@@ -13,15 +13,18 @@ public abstract class Joueur {
     }
 
     public void deplacerPion(Coordonnees coordonnees) {
-
     }
 
     public void placerMur(Coordonnees debut, Coordonnees fin) {
+        Mur m = listeMurs.removeFirst();
+
+        m.setCoordonnees(debut.getX(), debut.getY());
+        m.setCoordonneesFin(fin.getX(), fin.getY());
 
     }
 
-    // EN COURS : VOIR COMMENT ON FAIT POUR STOCKER ET PLACER UN MUR
     public void ajouterMur(int nbMurs){
+        // On met des coordonnées nulles en attendant
         Coordonnees nulles = new Coordonnees(0, 0);
 
         for (int i = 0; i < nbMurs; i++){
@@ -43,7 +46,7 @@ public abstract class Joueur {
     }
 
     public int getNombreMursRestants() {
-        return 0;
+        return listeMurs.size();
     }
 
     public int getNombreDeplacements() {
