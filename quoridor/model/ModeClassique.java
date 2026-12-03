@@ -1,19 +1,31 @@
 package model;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ModeClassique implements ModeStrategy {
     public String getNomMode(){
         return "Classique";
     }
 
-    public Boolean deplacerPion(Plateau plateau, Pion pion, Coordonnees cible){
-        return null;
-    }
+    private final Map<Pion, Coordonnees> positionsDepart = new HashMap<>();
 
-    public Boolean placerMur(Plateau plateau, Pion pion, Coordonnees debut, Coordonnees fin){
-        return null;
+    /*
+    A appeler quand les pions sont placés, mais avant le premier tour
+     */
+    public void enregistrerPositionsDepart(Plateau plateau){
+        positionsDepart.clear();
+        if (plateau == null || plateau.getListePions() == null) {
+            return;
+        }
+        for (Pion pion : plateau.getListePions()) {
+            if (pion != null && pion.getCoordonnees() != null) {
+                Coordonnees c = pion.getCoordonnees();
+                positionsDepart.put(pion, new Coordonnees(c.getX(), c.getY()));
+            }
+        }
     }
 
     public Boolean estFini(Plateau plateau, List<Joueur> joueurs){
@@ -28,13 +40,13 @@ public class ModeClassique implements ModeStrategy {
                 continue;
             }
 
-            Coordonnees pos = joueur.getPion().getCoordonnees();
-            /*
-            if (aAtteintLigneArrivee(depart, pos, taille)) {
+            Pion pion = joueur.getPion();
+            Coordonnees depart = positionsDepart.get(pion);
+            Coordonnees actuelle = pion.getCoordonnees();
+
+            if (aAtteintLigneArrivee(depart, actuelle, taille)) {
                 return true;
             }
-            */
-
         }
 
         return false;
@@ -68,5 +80,13 @@ public class ModeClassique implements ModeStrategy {
         }
 
         return false;
+    }
+
+    public Boolean deplacerPion(Plateau plateau, Pion pion, Coordonnees cible){
+        return null;
+    }
+
+    public Boolean placerMur(Plateau plateau, Pion pion, Coordonnees debut, Coordonnees fin){
+        return null;
     }
 }
