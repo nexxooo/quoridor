@@ -1,0 +1,61 @@
+package model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Pion extends Entite{
+    public Pion(Coordonnees coordonnees) {
+        super(coordonnees);
+    }
+
+    public void seDeplacer(Coordonnees cible) {
+        if (cible != null)
+            setCoordonnees(cible.getX(), cible.getY());
+    }
+
+    public List<Coordonnees> getDeplacementsValides(Plateau plateau) {
+        List<Coordonnees> valides = new ArrayList<>();
+        if (plateau == null || getCoordonnees() == null) {
+            return valides;
+        }
+
+        int x = getCoordonnees().getX();
+        int y = getCoordonnees().getY();
+        int[][] directions = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+
+        for (int[] d : directions) {
+            Coordonnees voisine = new Coordonnees(x + d[0], y + d[1]);
+            if (!plateau.estDansGrille(voisine)) {
+                continue;
+            }
+            if (plateau.aUnMurEntre(getCoordonnees(), voisine)) {
+                continue;
+            }
+            if (plateau.estCaseLibre(voisine)) {
+                valides.add(voisine);
+            } else {
+                // Face-à-face : tentative de saut tout droit derrière le pion adverse
+                Coordonnees derriere = new Coordonnees(x + 2 * d[0], y + 2 * d[1]);
+                if (plateau.estDansGrille(derriere)
+                        && !plateau.aUnMurEntre(voisine, derriere)
+                        && plateau.estCaseLibre(derriere)) {
+                    valides.add(derriere);
+                } else {
+                    // Bifurcations latérales si le saut droit est bloqué
+                    int[][] laterales = (d[0] != 0)
+                            ? new int[][] { { 0, 1 }, { 0, -1 } }
+                            : new int[][] { { 1, 0 }, { -1, 0 } };
+                    for (int[] lat : laterales) {
+                        Coordonnees cote = new Coordonnees(voisine.getX() + lat[0], voisine.getY() + lat[1]);
+                        if (plateau.estDansGrille(cote)
+                                && !plateau.aUnMurEntre(voisine, cote)
+                                && plateau.estCaseLibre(cote)) {
+                            valides.add(cote);
+                        }
+                    }
+                }
+            }
+        }
+        return valides;
+    }
+}

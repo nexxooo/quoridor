@@ -18,8 +18,8 @@ package "models" {
         +getY() : Integer
         +setX(x : Integer)
         +setY(y : Integer)
-        +multiply(facteur : Integer) : Coordonnees
-        +add(autre : Coordonnees) : Coordonnees
+        +multiplie(facteur : Integer) : Coordonnees
+        +additionne(terme : Coordonnees) : Coordonnees
     }
 
     abstract class Entite <<abstract>> {
@@ -38,18 +38,22 @@ package "models" {
     class Mur {
         +<<create>> Mur(debut : Coordonnees, fin : Coordonnees)
         +getCoordonneesFin() : Coordonnees
+        +setCoordonneesFin(x : Integer, y : Integer)
         +bloquePassage(c1 : Coordonnees, c2 : Coordonnees) : Boolean
     }
 
-    abstract class Joueur <<abstract>> {
+    class Joueur <<abstract>> {
         #nom : String
+        -nombreDeplacements : Integer
         +<<create>> Joueur(nom : String, pion : Pion)
         +deplacerPion(coordonnees : Coordonnees)
         +placerMur(coordonnees : Coordonnees)
-    }
-
-    class JoueurHumain {
-        +<<create>> JoueurHumain(nom : String, pion : Pion)
+        +ajouterMur(nbMurs : Integer)
+        +getNom() : String
+        +getPion() : Pion
+        +getListeMurs() : Mur[*]
+        +getNombreMursRestants() : Integer
+        +getNombreDeplacements() : Integer
     }
 
     interface Observer <<interface>> {
@@ -61,28 +65,37 @@ package "models" {
         -taille : Integer
         +<<create>> Plateau(taille : Integer)
         +reset()
-        +updatePlateau()
+        +ajouterPion(pion : Pion)
+        +ajouterMur(mur : Mur)
         +estDansGrille(c : Coordonnees) : Boolean
         +estCaseLibre(c : Coordonnees) : Boolean
         +aUnMurEntre(c1 : Coordonnees, c2 : Coordonnees) : Boolean
         +addObserver(observer : Observer)
         +removeObserver(observer : Observer)
-        -notifyObservers()
+        -notifyObserversMurs()
+        -notifyObserversPions()
     }
 
     class PlateauPacman {
         +<<create>> PlateauPacman(taille : Integer)
-        +aPacGomme(c : Coordonnees) : Boolean
-        +collisionPacmanFantome()
+        +ajouterPacGomme(pacgomme : PacGomme)
+        +aPacGomme(pacgomme : PacGomme) : Boolean
+        +collisionPacmanFantome(p : Pacman, f : Fantome)
     }
 
     class Partie {
+        -indexJoueurActif : Integer
+        -partieFinie : Boolean
         +<<create>> Partie(plateau : Plateau, joueurs : Joueur[*], strategy : ModeStrategy)
         +deplacerPion(cible : Coordonnees) : Boolean
+        +passerAuJoueurSuivant()
         +placerMur(debut : Coordonnees, fin : Coordonnees) : Boolean
         +estFini() : Boolean
-        +finPartie()
+        +setPartieFinie()
         +switchStrategy(strategy : ModeStrategy)
+        +getJoueurActif() : Joueur
+        +getPlateau() : Plateau
+        +getJoueurs() : Joueur[*]
     }
 
     class Pacman {
@@ -99,29 +112,32 @@ package "models" {
         -estElimine : Boolean
         +<<create>> Fantome(coordonnees : Coordonnees)
         +getDeplacementsValides(plateau : Plateau) : Coordonnees[*]
-        +isEstFrenetique() : Boolean
+        +getEstFrenetique() : Boolean
+        +getEstElimine() : Boolean
         +setEstFrenetique(frenetique : Boolean)
+        +setEstElimine(elimine : Boolean)
     }
 
     class PacGomme {
         -estMangee : Boolean
         +<<create>> PacGomme(coordonnees : Coordonnees)
-        +isEstMangee() : Boolean
+        +estMangee() : Boolean
         +manger()
     }
 
     interface ModeStrategy <<interface>> {
         +{abstract} getNomMode() : String
-        +{abstract} initialiserPartie(plateau : Plateau, joueurs : Joueur[*])
         +{abstract} deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
         +{abstract} placerMur(plateau : Plateau, joueur : Joueur, debut : Coordonnees, fin : Coordonnees) : Boolean
         +{abstract} estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
     }
 
     class ModeClassique {
+        -positionsDepart : Pion[*]
         +<<create>> ModeClassique()
         +getNomMode() : String
-        +initialiserPartie(plateau : Plateau, joueurs : Joueur[*])
+        +enregistrerPosition(plateau : Plateau)
+        +aAtteintLigneArrivee(depart : Coordonnees, actuelle : Coordonnees, taille : Integer)
         +deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
         +placerMur(plateau : Plateau, joueur : Joueur, debut : Coordonnees, fin : Coordonnees) : Boolean
         +estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
@@ -130,7 +146,6 @@ package "models" {
     class ModePacman {
         +<<create>> ModePacman()
         +getNomMode() : String
-        +initialiserPartie(plateau : Plateau, joueurs : Joueur[*])
         +deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
         +placerMur(plateau : Plateau, joueur : Joueur, debut : Coordonnees, fin : Coordonnees) : Boolean
         +estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
@@ -174,8 +189,6 @@ Mur -up-|> Entite
 Entite "1" *--> "1\n-coordonnees" Coordonnees : est positionnee sur >
 Mur "1" *--> "1\n-coordonneesFin" Coordonnees : se termine sur >
 
-' Héritage Joueur
-JoueurHumain -up-|> Joueur
 
 Joueur "1" *--> "1\n-pion" Pion : controle >
 Joueur "1" o--> "0..12\n-listeMurs" Mur : possede >
@@ -191,6 +204,7 @@ ModeClassique ..|> ModeStrategy
 ModePacman ..|> ModeStrategy
 ModeClassique ..> Pion : <<instantiate>>
 ModeClassique ..> Mur : <<instantiate>>
+ModeClassique ..> Coordonnees : <<use>>
 ModePacman ..> Pacman : <<instantiate>>
 ModePacman ..> Fantome : <<instantiate>>
 ModePacman ..> PacGomme : <<instantiate>>
