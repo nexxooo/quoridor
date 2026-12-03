@@ -8,7 +8,8 @@ public class Pion extends Entite{
     }
 
     public void seDeplacer(Coordonnees cible) {
-
+        if (cible != null)
+            setCoordonnees(cible.getX(), cible.getY());
     }
 
     public List<Coordonnees> getDeplacementsValides(Plateau plateau) {
