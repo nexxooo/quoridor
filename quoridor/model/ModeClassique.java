@@ -83,7 +83,19 @@ public class ModeClassique implements ModeStrategy {
     }
 
     public Boolean deplacerPion(Plateau plateau, Pion pion, Coordonnees cible){
-        return null;
+        if (plateau == null || pion == null || cible == null) {
+            return false;
+        }
+        List<Coordonnees> valides = pion.getDeplacementsValides(plateau);
+        if (valides == null) {
+            return false;
+        }
+        for (Coordonnees c : valides) {
+            if (c.getX() == cible.getX() && c.getY() == cible.getY()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public Boolean placerMur(Plateau plateau, Pion pion, Coordonnees debut, Coordonnees fin){
