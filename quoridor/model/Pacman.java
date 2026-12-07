@@ -67,4 +67,14 @@ public class Pacman extends Pion {
     public int getVies() {
         return vies;
     }
+
+    @Override
+    public void surPacGommeMangée(PacGomme gomme) {
+        // Peut activer le mode super si c'est une super-gomme
+    }
+
+    @Override
+    public boolean estElimine() {
+        return this.vies <= 0;
+    }
 }

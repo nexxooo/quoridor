@@ -33,6 +33,8 @@ package "models" {
         +<<create>> Pion(coordonnees : Coordonnees)
         +seDeplacer(cible : Coordonnees)
         +getDeplacementsValides(plateau : Plateau) : Coordonnees[*]
+        +surPacGommeMangée(gomme : PacGomme)
+        +estElimine() : Boolean
     }
 
     class Mur {
@@ -70,6 +72,8 @@ package "models" {
         +estDansGrille(c : Coordonnees) : Boolean
         +estCaseLibre(c : Coordonnees) : Boolean
         +aUnMurEntre(c1 : Coordonnees, c2 : Coordonnees) : Boolean
+        +traiterArrivee(pion : Pion, cible : Coordonnees)
+        +objectifModeTermine() : Boolean
         +addObserver(observer : Observer)
         +removeObserver(observer : Observer)
         -notifyObserversMurs()
@@ -81,6 +85,8 @@ package "models" {
         +ajouterPacGomme(pacgomme : PacGomme)
         +aPacGomme(pacgomme : PacGomme) : Boolean
         +collisionPacmanFantome(p : Pacman, f : Fantome)
+        +traiterArrivee(pion : Pion, cible : Coordonnees)
+        +objectifModeTermine() : Boolean
     }
 
     class Partie {
@@ -108,6 +114,8 @@ package "models" {
         +activerModeSuper()
         +perdVie()
         +getVies() : Integer
+        +surPacGommeMangée(gomme : PacGomme)
+        +estElimine() : Boolean
     }
 
     class Fantome {
