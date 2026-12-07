@@ -187,11 +187,11 @@ Un bouton doit permettre de passer à l'écran de placement.
 
 ### G2 - Écran de placement
 
-Il doit être proposé lorsqu'on est en mode Pacman avec :
+Il doit être proposé lorsqu'on est en mode Pacman avec, pour les murs :
 
 - un placement fixe intial (celui des [règles du jeu](./reglesDuJeu/RegleDuJeu-QuoridorPacman.pdf))
-- un bouton pour générer un nouveau placement aléatoire (si niveau 2 de la [fonctionnalité F1](#f1-placement-des-murs))
-- une façon ergonomique de placer ses différents bateaux (si niveau 3 de la [fonctionnalité F1](#f1-placement-des-murs))
+- un bouton pour générer un nouveau placement aléatoire (si niveau 2 de la [fonctionnalité F1](#c3-placement-des-murs))
+- une façon ergonomique de placer ses différents murs (si niveau 3 de la [fonctionnalité F1](#c3-placement-des-murs))
 
 Un bouton doit permettre de démarrer la partie et passer à l'écran principal.
 
@@ -232,7 +232,7 @@ Si la fin de partie est détectée, cet écran doit s'afficher et :
 - dans le mode Pacman :
   - indiquer le score de Pacman (nombre de Pac-gommes mangées)
   - indiquer le score des fantômes (nombre de fois où ils ont mangé Pacman)
-- proposer de recommencer la partie (si fonctionnalité [C6](#c6-la-possibilité-de-recommencer-une-partie-a-la-fin-dune-partie))
+- proposer de recommencer la partie (si fonctionnalité [C6](#c6-possibilité-de-recommencer-une-partie-a-la-fin-dune-partie))
 
 Les rendus
 ----------
