@@ -33,7 +33,7 @@ package "models" {
         +<<create>> Pion(coordonnees : Coordonnees)
         +seDeplacer(cible : Coordonnees)
         +getDeplacementsValides(plateau : Plateau) : Coordonnees[*]
-        +surPacGommeMangée(gomme : PacGomme)
+        +surPacGommeMangee(gomme : PacGomme)
         +estElimine() : Boolean
     }
 
@@ -114,7 +114,7 @@ package "models" {
         +activerModeSuper()
         +perdVie()
         +getVies() : Integer
-        +surPacGommeMangée(gomme : PacGomme)
+        +surPacGommeMangee(gomme : PacGomme)
         +estElimine() : Boolean
     }
 

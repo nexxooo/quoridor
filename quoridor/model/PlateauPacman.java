@@ -40,7 +40,7 @@ public class PlateauPacman extends Plateau{
         for (PacGomme gomme : listePacGommes) {
             if (!gomme.estMangee() && gomme.estA(cible)) {
                 gomme.manger();
-                pion.surPacGommeMangée(gomme);
+                pion.surPacGommeMangee(gomme);
                 break;
             }
         }

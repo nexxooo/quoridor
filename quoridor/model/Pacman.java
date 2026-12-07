@@ -69,8 +69,10 @@ public class Pacman extends Pion {
     }
 
     @Override
-    public void surPacGommeMangée(PacGomme gomme) {
-        // Peut activer le mode super si c'est une super-gomme
+    public void surPacGommeMangee(PacGomme gomme) {
+        if (gomme != null) {
+            activerModeSuper(true);
+        }
     }
 
     @Override

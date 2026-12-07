@@ -60,7 +60,7 @@ public class Pion extends Entite{
     }
 
     // Par défaut sans effet pour un pion générique
-    public void surPacGommeMangée(PacGomme gomme) {
+    public void surPacGommeMangee(PacGomme gomme) {
 
     }
 
