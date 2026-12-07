@@ -2,13 +2,174 @@
 skinparam classAttributeIconSize 0
 skinparam classFontStyle Bold
 skinparam style strictuml
+skinparam nodesep 75
+skinparam ranksep 85
+skinparam packageStyle rectangle
+skinparam shadowing false
 hide empty members
 
 class Main {
     +{static} main(args : String[*])
 }
 
-package "models" {
+package "controller" {
+    class Controller {
+        -derniereTaille : Integer
+        -dernierNbJoueurs : Integer
+        -dernierNbMurs : Integer
+        -modePacmanSelectionne : Boolean
+        +<<create>> Controller()
+        +demarrer()
+        +showMenu()
+        +showParametres()
+        +showParametres(modePacman : Boolean)
+        +initPartie(strategy : ModeStrategy)
+        +initPartie(taille : Integer, nbJoueurs : Integer, nbMurs : Integer, modePacman : Boolean)
+        +initPartie(taille : Integer, nbJoueurs : Integer, nbMurs : Integer, strategy : ModeStrategy)
+        +deplacerPion(cible : Coordonnees)
+        +placerMur(debut : Coordonnees, fin : Coordonnees)
+        +showFin()
+        +rejouer()
+        +getPartie() : Partie
+    }
+}
+
+package "views" {
+    class Menu {
+        +<<create>> Menu()
+        +<<create>> Menu(controller : Controller)
+    }
+
+    class Parametre {
+        -modePacman : Boolean
+        +<<create>> Parametre(controller : Controller)
+        +<<create>> Parametre(controller : Controller, modePacman : Boolean)
+        +setModePacman(modePacman : Boolean)
+    }
+
+    class Fin {
+        +<<create>> Fin()
+        +<<create>> Fin(controller : Controller)
+        +<<create>> Fin(controller : Controller, vainqueur : String)
+        +setVainqueur(vainqueur : String)
+        +afficherScoresPacman(pacGommesMangees : Integer, pacmanMange : Integer)
+        +masquerScoresPacman()
+    }
+
+    class Jeu {
+        -taille : Integer
+        +<<create>> Jeu()
+        +<<create>> Jeu(controller : Controller)
+        +<<create>> Jeu(controller : Controller, taille : Integer)
+        +setPartie(partie : Partie)
+        +placerPion(x : Integer, y : Integer, nomImage : String)
+        +retirerPion(x : Integer, y : Integer)
+        +viderPions()
+        +updateMurs()
+        +updatePions()
+    }
+}
+
+package "model" {
+
+    interface Observer <<interface>> {
+        +{abstract} updateMurs()
+        +{abstract} updatePions()
+    }
+
+    class Partie {
+        -indexJoueurActif : Integer
+        -partieFinie : Boolean
+        +<<create>> Partie(plateau : Plateau, joueurs : Joueur[*], strategy : ModeStrategy)
+        +deplacerPion(cible : Coordonnees) : Boolean
+        +passerAuJoueurSuivant()
+        +placerMur(debut : Coordonnees, fin : Coordonnees) : Boolean
+        +estFini() : Boolean
+        +isPartieFinie() : Boolean
+        +setPartieFinie()
+        +switchStrategy(strategy : ModeStrategy)
+        +getJoueurActif() : Joueur
+        +getVainqueur() : Joueur
+        +getStrategy() : ModeStrategy
+        +getPlateau() : Plateau
+        +getJoueurs() : Joueur[*]
+    }
+
+    interface ModeStrategy <<interface>> {
+        +{abstract} getNomMode() : String
+        +{abstract} deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
+        +{abstract} placerMur(plateau : Plateau, pion : Pion, debut : Coordonnees, fin : Coordonnees) : Boolean
+        +{abstract} estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
+    }
+
+    class PlateauPacman {
+        +<<create>> PlateauPacman(taille : Integer)
+        +ajouterPacGomme(pacgomme : PacGomme)
+        +aPacGomme(pacgomme : PacGomme) : Boolean
+        +collisionPacmanFantome(p : Pacman, f : Fantome)
+    }
+
+    class Plateau {
+        -taille : Integer
+        +<<create>> Plateau(taille : Integer)
+        +reinitialiser()
+        +ajouterPion(pion : Pion)
+        +ajouterMur(mur : Mur)
+        +estDansGrille(c : Coordonnees) : Boolean
+        +estBorneMurValide(c : Coordonnees) : Boolean
+        +estCaseLibre(c : Coordonnees) : Boolean
+        +aUnMurEntre(c1 : Coordonnees, c2 : Coordonnees) : Boolean
+        +addObserver(observer : Observer)
+        +removeObserver(observer : Observer)
+        +notifyObserversMurs()
+        +notifyObserversPions()
+        +getTaille() : Integer
+        +getListePions() : Pion[*]
+        +getListeMurs() : Mur[*]
+    }
+
+    class Joueur {
+        #nom : String
+        -nombreDeplacements : Integer
+        -nombreMursPlaces : Integer
+        +<<create>> Joueur(nom : String, pion : Pion)
+        +deplacerPion(coordonnees : Coordonnees)
+        +placerMur(debut : Coordonnees, fin : Coordonnees) : Mur
+        +ajouterMur(nbMurs : Integer)
+        +getNom() : String
+        +getPion() : Pion
+        +getListeMurs() : Mur[*]
+        +getNombreMursRestants() : Integer
+        +getNombreMursPlaces() : Integer
+        +getNombreDeplacements() : Integer
+    }
+
+    class ModeClassique {
+        +<<create>> ModeClassique()
+        +getNomMode() : String
+        +enregistrerPositionsDepart(plateau : Plateau)
+        -aAtteintLigneArrivee(depart : Coordonnees, actuelle : Coordonnees, taille : Integer) : Boolean
+        -mursEnConflit(d1 : Coordonnees, f1 : Coordonnees, d2 : Coordonnees, f2 : Coordonnees) : Boolean
+        -peutAtteindreArrivee(plateau : Plateau, murCandidat : Mur, positionActuelle : Coordonnees, depart : Coordonnees) : Boolean
+        +deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
+        +placerMur(plateau : Plateau, pion : Pion, debut : Coordonnees, fin : Coordonnees) : Boolean
+        +estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
+    }
+
+    class ModePacman {
+        +<<create>> ModePacman()
+        +getNomMode() : String
+        +deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
+        +placerMur(plateau : Plateau, pion : Pion, debut : Coordonnees, fin : Coordonnees) : Boolean
+        +estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
+    }
+
+    abstract class Entite <<abstract>> {
+        +<<create>> Entite(coordonnees : Coordonnees)
+        +getCoordonnees() : Coordonnees
+        +setCoordonnees(x : Integer, y : Integer)
+        +estA(c : Coordonnees) : Boolean
+    }
 
     class Coordonnees {
         -x : Integer
@@ -22,11 +183,10 @@ package "models" {
         +additionne(terme : Coordonnees) : Coordonnees
     }
 
-    abstract class Entite <<abstract>> {
-        +<<create>> Entite(coordonnees : Coordonnees)
-        +getCoordonnees() : Coordonnees
-        +setCoordonnees(x : Integer, y : Integer)
-        +estA(c : Coordonnees) : Boolean
+    class PacGomme {
+        +<<create>> PacGomme(coordonnees : Coordonnees)
+        +estMangee() : Boolean
+        +manger()
     }
 
     class Pion {
@@ -40,62 +200,6 @@ package "models" {
         +getCoordonneesFin() : Coordonnees
         +setCoordonneesFin(x : Integer, y : Integer)
         +bloquePassage(c1 : Coordonnees, c2 : Coordonnees) : Boolean
-    }
-
-    class Joueur <<abstract>> {
-        #nom : String
-        -nombreDeplacements : Integer
-        +<<create>> Joueur(nom : String, pion : Pion)
-        +deplacerPion(coordonnees : Coordonnees)
-        +placerMur(coordonnees : Coordonnees)
-        +ajouterMur(nbMurs : Integer)
-        +getNom() : String
-        +getPion() : Pion
-        +getListeMurs() : Mur[*]
-        +getNombreMursRestants() : Integer
-        +getNombreDeplacements() : Integer
-    }
-
-    interface Observer <<interface>> {
-        +{abstract} updateMurs()
-        +{abstract} updatePions()
-    }
-
-    class Plateau {
-        -taille : Integer
-        +<<create>> Plateau(taille : Integer)
-        +reset()
-        +ajouterPion(pion : Pion)
-        +ajouterMur(mur : Mur)
-        +estDansGrille(c : Coordonnees) : Boolean
-        +estCaseLibre(c : Coordonnees) : Boolean
-        +aUnMurEntre(c1 : Coordonnees, c2 : Coordonnees) : Boolean
-        +addObserver(observer : Observer)
-        +removeObserver(observer : Observer)
-        -notifyObserversMurs()
-        -notifyObserversPions()
-    }
-
-    class PlateauPacman {
-        +<<create>> PlateauPacman(taille : Integer)
-        +ajouterPacGomme(pacgomme : PacGomme)
-        +aPacGomme(pacgomme : PacGomme) : Boolean
-        +collisionPacmanFantome(p : Pacman, f : Fantome)
-    }
-
-    class Partie {
-        -indexJoueurActif : Integer
-        -partieFinie : Boolean
-        +<<create>> Partie(plateau : Plateau, joueurs : Joueur[*], strategy : ModeStrategy)
-        +deplacerPion(cible : Coordonnees) : Boolean
-        +passerAuJoueurSuivant()
-        +placerMur(debut : Coordonnees, fin : Coordonnees) : Boolean
-        +estFini() : Boolean
-        +setPartieFinie()
-        +switchStrategy(strategy : ModeStrategy)
-        +getJoueurActif() : Joueur
-        +getPlateau() : Plateau
-        +getJoueurs() : Joueur[*]
     }
 
     class Pacman {
@@ -117,130 +221,66 @@ package "models" {
         +setEstFrenetique(frenetique : Boolean)
         +setEstElimine(elimine : Boolean)
     }
-
-    class PacGomme {
-        -estMangee : Boolean
-        +<<create>> PacGomme(coordonnees : Coordonnees)
-        +estMangee() : Boolean
-        +manger()
-    }
-
-    interface ModeStrategy <<interface>> {
-        +{abstract} getNomMode() : String
-        +{abstract} deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
-        +{abstract} placerMur(plateau : Plateau, joueur : Joueur, debut : Coordonnees, fin : Coordonnees) : Boolean
-        +{abstract} estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
-    }
-
-    class ModeClassique {
-        -positionsDepart : Pion[*]
-        +<<create>> ModeClassique()
-        +getNomMode() : String
-        +enregistrerPosition(plateau : Plateau)
-        +aAtteintLigneArrivee(depart : Coordonnees, actuelle : Coordonnees, taille : Integer)
-        +deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
-        +placerMur(plateau : Plateau, joueur : Joueur, debut : Coordonnees, fin : Coordonnees) : Boolean
-        +estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
-    }
-
-    class ModePacman {
-        +<<create>> ModePacman()
-        +getNomMode() : String
-        +deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
-        +placerMur(plateau : Plateau, joueur : Joueur, debut : Coordonnees, fin : Coordonnees) : Boolean
-        +estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
-    }
 }
 
-package "views" {
-    class Menu {
-        +<<create>> Menu()
-    }
+' ==================== Point d'entrée & MVC ====================
+Main .down.> Controller : <<instantiate>>
 
-    class Parametres {
-        +<<create>> Parametres()
-    }
+Controller "-controller" *-down-o "-menu" Menu : gere >
+Controller "-controller" *-down-o "-parametre" Parametre : gere >
+Controller "-controller" *-down-o "-fin" Fin : gere >
+Controller "-controller" *-down-o "0..1\n-jeu" Jeu : gere >
 
-    class Jeu {
-        +<<create>> Jeu()
-        +updateMurs()
-        +updatePions()
-    }
+Menu -[hidden]right- Parametre
+Parametre -[hidden]right- Fin
+Fin -[hidden]right- Jeu
 
-    class Fin {
-        +<<create>> Fin()
-    }
+Controller o-down-> "0..1\n-partie" Partie : pilote >
 
-}
+Jeu -down[dashed]-|> Observer
+Jeu o-down-> "0..1\n-partie" Partie : consulte >
 
-package "controllers" {
-    class Controller {
-        +<<create>> Controller()
-        +deplacerPion(cible : Coordonnees)
-        +placerMur(debut : Coordonnees, fin : Coordonnees)
-        +showParametres()
-        +initPartie(strategy : ModeStrategy)
-    }
-}
+' ==================== Partie & Strategy ====================
+Observer -[hidden]right- Partie
+Partie o-right-> "-strategy" ModeStrategy : utilise >
 
-' Héritage Entite
+ModeClassique -up[dashed]-|> ModeStrategy
+ModePacman -up[dashed]-|> ModeStrategy
+
+Partie *-down-> "-plateau" Plateau : gere >
+Partie *-down-> "2..5\n-joueurs" Joueur : fait jouer >
+Partie o-down-> "0..1\n-vainqueur" Joueur : designe >
+
+' ==================== Plateau, Joueur & Observer ====================
+Plateau o-up-> "*\n-observers" Observer : notifie >
+PlateauPacman -right-|> Plateau
+
+Plateau -[hidden]right- Joueur
+Joueur -[hidden]right- ModeClassique
+ModeClassique -[hidden]right- ModePacman
+
+PlateauPacman o-down-> "0..4\n-listePacGomme" PacGomme : contient >
+Plateau o-down-> "0..5\n-listePions" Pion : contient >
+Plateau o-down-> "0..20\n-listeMurs" Mur : contient >
+
+Joueur *-down-> "-pion" Pion : controle >
+Joueur o-down-> "0..12\n-listeMurs" Mur : possede >
+
+' ==================== Hiérarchie Entite & Coordonnees ====================
+Plateau -[hidden]down- Entite
+Entite *-right-> "-coordonnees" Coordonnees : est positionnee sur >
+
+PacGomme -up-|> Entite
 Pion -up-|> Entite
 Mur -up-|> Entite
-Entite "1" *--> "1\n-coordonnees" Coordonnees : est positionnee sur >
-Mur "1" *--> "1\n-coordonneesFin" Coordonnees : se termine sur >
 
+PacGomme -[hidden]right- Pion
+Pion -[hidden]right- Mur
 
-Joueur "1" *--> "1\n-pion" Pion : controle >
-Joueur "1" o--> "0..12\n-listeMurs" Mur : possede >
+Mur *-up-> "-coordonneesFin" Coordonnees : se termine sur >
 
-Pacman --|> Pion
-Fantome --|> Pion
-Pion ..> Plateau : <<use>>
-
-PacGomme --|> Entite
-
-' Strategy Mode de jeu
-ModeClassique ..|> ModeStrategy
-ModePacman ..|> ModeStrategy
-ModeClassique ..> Pion : <<instantiate>>
-ModeClassique ..> Mur : <<instantiate>>
-ModeClassique ..> Coordonnees : <<use>>
-ModePacman ..> Pacman : <<instantiate>>
-ModePacman ..> Fantome : <<instantiate>>
-ModePacman ..> PacGomme : <<instantiate>>
-ModePacman ..> Mur : <<instantiate>>
-
-Partie "1" o--> "1\n-strategy" ModeStrategy : utilise >
-
-' Plateau & Observer
-PlateauPacman -up-|> Plateau
-Plateau "1" o--> "0..5\n-listePions" Pion : contient >
-Plateau "1" o--> "0..12\n-listeMurs" Mur : contient >
-PlateauPacman "1" o--> "0..4\n-listePacGommes" PacGomme : contient >
-Plateau "1" o--> "*\n-observers" Observer : notifie >
-
-' Partie
-Partie "1" *--> "1\n-plateau" Plateau : gere >
-Partie "1" *--> "2..5\n-joueurs" Joueur : fait jouer >
-Partie ..> Coordonnees : <<use>>
-
-' MVC
-Jeu ..|> Observer
-
-Menu "1" o--> "1\n-controller" Controller : envoie requetes >
-Jeu "1" o--> "1\n-controller" Controller : envoie requetes >
-Fin "1" o--> "1\n-controller" Controller : envoie requetes >
-Parametres "1" o--> "1\n-controller" Controller : envoie requetes >
-
-Controller "1" o--> "0..1\n-partie" Partie : pilote >
-Controller ..> Partie : <<instantiate>>
-Controller ..> ModeStrategy : <<use>>
-Controller ..> Coordonnees : <<use>>
-Main ..> Controller : <<instantiate>>
-Main ..> Menu : <<instantiate>>
-
-Main ..> Fin : <<instantiate>>
-Main ..> Parametres : <<instantiate>>
-Main ..> Jeu : <<instantiate>>
+Pacman -up-|> Pion
+Fantome -up-|> Pion
+Pacman -[hidden]right- Fantome
 
 @enduml
