@@ -20,23 +20,34 @@ public class Plateau {
     public void reinitialiser() {
         listePions.clear();
         listeMurs.clear();
+        notifyObserversPions();
+        notifyObserversMurs();
     }
 
     // Avant d'ajouter l'élément, vérifie qu'il soit bien dans la grille
-    public void ajouterPion(Pion pion){
-        if (estDansGrille(pion.getCoordonnees()))
+    public void ajouterPion(Pion pion) {
+        if (pion != null && estDansGrille(pion.getCoordonnees())) {
             listePions.add(pion);
+            notifyObserversPions();
+        }
     }
 
     // Avant d'ajouter l'élément, vérifie qu'il soit bien dans la grille
-    public void ajouterMur(Mur mur){
-        if (estDansGrille(mur.getCoordonnees()) && estDansGrille(mur.getCoordonneesFin()))
+    public void ajouterMur(Mur mur) {
+        if (mur != null && estBorneMurValide(mur.getCoordonnees()) && estBorneMurValide(mur.getCoordonneesFin())) {
             listeMurs.add(mur);
+            notifyObserversMurs();
+        }
     }
 
     // indique par true ou false si les coordonnees sont bien présentes dans la grille
     public boolean estDansGrille(Coordonnees c) {
-        return c.getX() <= taille && c.getY() <= taille;
+        return c != null && c.getX() >= 0 && c.getX() < taille && c.getY() >= 0 && c.getY() < taille;
+    }
+
+    // indique si une extrémité de mur est dans les bornes [0, taille]
+    public boolean estBorneMurValide(Coordonnees c) {
+        return c != null && c.getX() >= 0 && c.getX() <= taille && c.getY() >= 0 && c.getY() <= taille;
     }
 
     public boolean estCaseLibre(Coordonnees c) {
@@ -64,21 +75,23 @@ public class Plateau {
     }
 
     public void addObserver(Observer observer) {
-        observers.add(observer);
+        if (observer != null && !observers.contains(observer)) {
+            observers.add(observer);
+        }
     }
 
     public void removeObserver(Observer observer) {
         observers.remove(observer);
     }
 
-    private void notifyObserversMurs() {
-        for (Observer obs : observers){
+    public void notifyObserversMurs() {
+        for (Observer obs : new ArrayList<>(observers)) {
             obs.updateMurs();
         }
     }
 
-    private void notifyObserversPions() {
-        for (Observer obs : observers){
+    public void notifyObserversPions() {
+        for (Observer obs : new ArrayList<>(observers)) {
             obs.updatePions();
         }
     }
