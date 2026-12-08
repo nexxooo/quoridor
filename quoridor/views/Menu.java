@@ -52,14 +52,14 @@ public class Menu extends JFrame {
         btnModeNormal = creerBouton("Mode Normal");
         btnModeNormal.addActionListener(e -> {
             if (controller != null) {
-                controller.showParametres(false);
+                controller.showParametres();
             }
         });
 
         btnModePacman = creerBouton("Mode Pac-Man");
         btnModePacman.addActionListener(e -> {
             if (controller != null) {
-                controller.showParametres(true);
+                controller.initPartiePacman();
             }
         });
 

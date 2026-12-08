@@ -8,7 +8,6 @@ public class Partie {
     private ModeStrategy strategy;
     private int indexJoueurActif;
     private boolean partieFinie;
-    private Joueur vainqueur;
 
     // Constructeur
     public Partie(Plateau plateau, List<Joueur> joueurs, ModeStrategy strategy) {
@@ -17,7 +16,9 @@ public class Partie {
         this.strategy = strategy;
         this.indexJoueurActif = 0;
         this.partieFinie = false;
-        this.vainqueur = null;
+        if (this.strategy != null && this.plateau != null) {
+            this.strategy.initialiserPartie(this.plateau);
+        }
     }
 
     public boolean deplacerPion(Coordonnees cible) {
@@ -30,7 +31,6 @@ public class Partie {
         if (Boolean.TRUE.equals(valide)) {
             joueurActif.deplacerPion(cible);
             if (estFini()) {
-                this.vainqueur = joueurActif;
                 setPartieFinie();
             } else {
                 passerAuJoueurSuivant();
@@ -60,7 +60,6 @@ public class Partie {
                 return false;
             }
             if (estFini()) {
-                this.vainqueur = joueurActif;
                 setPartieFinie();
             } else {
                 passerAuJoueurSuivant();
@@ -88,7 +87,10 @@ public class Partie {
     }
 
     public Joueur getVainqueur() {
-        return vainqueur;
+        if (!partieFinie) {
+            return null;
+        }
+        return getJoueurActif();
     }
 
     public ModeStrategy getStrategy() {
@@ -97,6 +99,9 @@ public class Partie {
 
     public void switchStrategy(ModeStrategy strategy) {
         this.strategy = strategy;
+        if (this.strategy != null && this.plateau != null) {
+            this.strategy.initialiserPartie(this.plateau);
+        }
     }
 
     public Joueur getJoueurActif() {

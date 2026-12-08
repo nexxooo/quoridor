@@ -27,11 +27,9 @@ public class Parametre extends JFrame {
     private JButton valider;
 
     private Controller controller;
-    private boolean modePacman;
 
     public Parametre(Controller controller) {
         this.controller = controller;
-        this.modePacman = false;
         setTitle("Quoridor - Paramètres");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(800, 600);
@@ -149,7 +147,7 @@ public class Parametre extends JFrame {
                 } else {
                     nbMurs = 10;
                 }
-                controller.initPartie(taille, nbJoueurs, nbMurs, modePacman);
+                controller.initPartie(taille, nbJoueurs, nbMurs);
             }
         });
 
@@ -166,13 +164,8 @@ public class Parametre extends JFrame {
         setContentPane(panel);
     }
 
-    public void setModePacman(boolean modePacman) {
-        this.modePacman = modePacman;
-        mettreAJourChoixMurs();
-    }
-
     private void mettreAJourChoixMurs() {
-        boolean actif = !modePacman && nbjoueur1.isSelected();
+        boolean actif = nbjoueur1.isSelected();
         nbmur1.setEnabled(actif);
         nbmur2.setEnabled(actif);
         nbmur3.setEnabled(actif);

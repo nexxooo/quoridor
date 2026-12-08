@@ -13,10 +13,8 @@ public class ModeClassique implements ModeStrategy {
 
     private final Map<Pion, Coordonnees> positionsDepart = new HashMap<>();
 
-    /*
-    A appeler quand les pions sont placés, mais avant le premier tour
-     */
-    public void enregistrerPositionsDepart(Plateau plateau){
+    @Override
+    public void initialiserPartie(Plateau plateau) {
         positionsDepart.clear();
         if (plateau == null || plateau.getListePions() == null) {
             return;

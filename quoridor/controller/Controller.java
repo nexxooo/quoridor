@@ -6,6 +6,7 @@ import javax.swing.JOptionPane;
 import model.Coordonnees;
 import model.Joueur;
 import model.ModeClassique;
+import model.ModeStrategy;
 import model.Mur;
 import model.Partie;
 import model.Pion;
@@ -23,17 +24,7 @@ public class Controller {
     private Jeu jeu;
     private Fin fin;
 
-    private int derniereTaille;
-    private int dernierNbJoueurs;
-    private int dernierNbMurs;
-    private boolean modePacmanSelectionne;
-
     public Controller() {
-        this.derniereTaille = 9;
-        this.dernierNbJoueurs = 2;
-        this.dernierNbMurs = 10;
-        this.modePacmanSelectionne = false;
-
         this.menu = new Menu(this);
         this.parametre = new Parametre(this);
         this.fin = new Fin(this);
@@ -50,46 +41,39 @@ public class Controller {
         menu.setVisible(true);
     }
 
-    public void showParametres(boolean modePacman) {
-        this.modePacmanSelectionne = modePacman;
-        parametre.setModePacman(modePacman);
+    public void showParametres() {
         nettoyerVueJeu();
         menu.setVisible(false);
         fin.setVisible(false);
         parametre.setVisible(true);
     }
 
-    public void initPartie(int taille, int nbJoueurs, int nbMurs, boolean modePacman) {
-        this.modePacmanSelectionne = modePacman;
+    public void initPartiePacman() {
+        JOptionPane.showMessageDialog(
+                menu,
+                "Le mode Pac-Man n'est pas encore implémenté dans le modèle.",
+                "Mode Pac-Man",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
 
-        if (modePacman) {
-            JOptionPane.showMessageDialog(
-                    parametre.isVisible() ? parametre : menu,
-                    "Le mode Pac-Man n'est pas encore implémenté dans le modèle.",
-                    "Mode Pac-Man",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
-            return;
-        }
-
-        this.derniereTaille = (taille == 11) ? 11 : 9;
-        this.dernierNbJoueurs = (nbJoueurs == 4) ? 4 : 2;
-        this.dernierNbMurs = (this.dernierNbJoueurs == 4) ? 5 : nbMurs;
+    public void initPartie(int taille, int nbJoueurs, int nbMurs) {
+        int tailleGrille = (taille == 11) ? 11 : 9;
+        int nbJoueursEffectif = (nbJoueurs == 4) ? 4 : 2;
+        int nbMursEffectif = (nbJoueursEffectif == 4) ? 5 : nbMurs;
 
         nettoyerVueJeu();
 
-        Plateau plateau = new Plateau(this.derniereTaille);
-        List<Joueur> joueurs = creerJoueursClassique(this.derniereTaille, this.dernierNbJoueurs, this.dernierNbMurs);
+        Plateau plateau = new Plateau(tailleGrille);
+        List<Joueur> joueurs = creerJoueursClassique(tailleGrille, nbJoueursEffectif, nbMursEffectif);
         for (Joueur joueur : joueurs) {
             plateau.ajouterPion(joueur.getPion());
         }
 
-        ModeClassique strategy = new ModeClassique();
-        strategy.enregistrerPositionsDepart(plateau);
-
+        ModeStrategy strategy = new ModeClassique();
         this.partie = new Partie(plateau, joueurs, strategy);
 
-        this.jeu = new Jeu(this, this.derniereTaille);
+        this.jeu = new Jeu(this, tailleGrille);
         plateau.addObserver(this.jeu);
 
         // Synchronisation initiale de la vue via le patron Observer
@@ -141,7 +125,15 @@ public class Controller {
     }
 
     public void rejouer() {
-        initPartie(derniereTaille, dernierNbJoueurs, dernierNbMurs, modePacmanSelectionne);
+        if (partie == null || partie.getPlateau() == null || partie.getJoueurs() == null || partie.getJoueurs().isEmpty()) {
+            showParametres();
+            return;
+        }
+        int taille = partie.getPlateau().getTaille();
+        int nbJoueurs = partie.getJoueurs().size();
+        Joueur premier = partie.getJoueurs().get(0);
+        int nbMurs = premier.getNombreMursRestants() + premier.getNombreMursPlaces();
+        initPartie(taille, nbJoueurs, nbMurs);
     }
 
     public List<Coordonnees> getPositionsPions() {
