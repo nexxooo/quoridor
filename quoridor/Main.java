@@ -1,7 +1,6 @@
+import model.*;
 import controller.Controller;
-import views.Menu;
-import views.Parametre;
-
+import javax.swing.SwingUtilities;
 
 public class Main {
 
@@ -10,11 +9,6 @@ public class Main {
             /*
 
             Controller controller = new Controller();
-            //Menu menu = new Menu(controller);
-            //menu.setVisible(true);
-            Parametre p = new Parametre(controller);
-            p.setVisible(true);
-
-             */
+            controller.demarrer();
     }
 }
