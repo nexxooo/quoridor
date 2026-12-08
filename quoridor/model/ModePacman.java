@@ -56,4 +56,10 @@ public class ModePacman implements ModeStrategy {
 
         return plateau.objectifModeTermine();
     }
+
+    // Méthode inutilisé pour ModePacman
+    @Override
+    public void enregistrerPositionsDepart(Plateau plateau){
+
+    }
 }

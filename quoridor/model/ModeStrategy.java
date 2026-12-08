@@ -9,5 +9,7 @@ public interface ModeStrategy {
 
     public abstract Boolean placerMur(Plateau plateau, Pion pion, Coordonnees debut, Coordonnees fin);
 
+    public abstract void enregistrerPositionsDepart(Plateau plateau);
+
     public abstract Boolean estFini(Plateau plateau, List<Joueur> joueurs);
 }

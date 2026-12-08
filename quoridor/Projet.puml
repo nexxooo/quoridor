@@ -141,13 +141,14 @@ package "models" {
         +{abstract} deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
         +{abstract} placerMur(plateau : Plateau, joueur : Joueur, debut : Coordonnees, fin : Coordonnees) : Boolean
         +{abstract} estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
+        +{abstract} enregistrerPositionsDepart(plateau : Plateau)
     }
 
     class ModeClassique {
         -positionsDepart : Pion[*]
         +<<create>> ModeClassique()
         +getNomMode() : String
-        +enregistrerPosition(plateau : Plateau)
+        +enregistrerPositionsDepart(plateau : Plateau)
         +aAtteintLigneArrivee(depart : Coordonnees, actuelle : Coordonnees, taille : Integer)
         +deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
         +placerMur(plateau : Plateau, joueur : Joueur, debut : Coordonnees, fin : Coordonnees) : Boolean
@@ -160,6 +161,7 @@ package "models" {
         +deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
         +placerMur(plateau : Plateau, joueur : Joueur, debut : Coordonnees, fin : Coordonnees) : Boolean
         +estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
+        +enregistrerPositionsDepart(plateau : Plateau)
     }
 }
 

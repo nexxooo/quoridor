@@ -15,6 +15,7 @@ public class ModeClassique implements ModeStrategy {
     /*
     A appeler quand les pions sont placés, mais avant le premier tour
      */
+    @Override
     public void enregistrerPositionsDepart(Plateau plateau){
         positionsDepart.clear();
         if (plateau == null || plateau.getListePions() == null) {
