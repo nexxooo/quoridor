@@ -8,12 +8,14 @@ public class Joueur {
     private Pion pion;
     private List<Mur> listeMurs;
     private int nombreDeplacements;
+    private int nombreMursPlaces;
 
     public Joueur(String nom, Pion pion) {
         this.nom = nom;
         this.pion = pion;
         this.listeMurs = new ArrayList<>();
         this.nombreDeplacements = 0;
+        this.nombreMursPlaces = 0;
     }
 
     public void deplacerPion(Coordonnees coordonnees) {
@@ -23,16 +25,17 @@ public class Joueur {
         }
     }
 
-    public void placerMur(Coordonnees debut, Coordonnees fin) {
+    public Mur placerMur(Coordonnees debut, Coordonnees fin) {
         if (listeMurs.isEmpty() || debut == null || fin == null) {
-            return;
+            return null;
         }
 
         // On enlève le mur de la liste du joueur et on lui donne les coordonnées souhaitées
-        Mur m = listeMurs.removeFirst();
+        Mur m = listeMurs.remove(0);
         m.setCoordonnees(debut.getX(), debut.getY());
         m.setCoordonneesFin(fin.getX(), fin.getY());
-
+        nombreMursPlaces++;
+        return m;
     }
 
     public void ajouterMur(int nbMurs){
@@ -40,11 +43,8 @@ public class Joueur {
             return;
         }
 
-        // On met des coordonnées nulles en attendant
-        Coordonnees nulles = new Coordonnees(0, 0);
-
         for (int i = 0; i < nbMurs; i++){
-            Mur m = new Mur(nulles, nulles);
+            Mur m = new Mur(new Coordonnees(0, 0), new Coordonnees(0, 0));
             listeMurs.add(m);
         }
     }
@@ -63,6 +63,10 @@ public class Joueur {
 
     public int getNombreMursRestants() {
         return listeMurs.size();
+    }
+
+    public int getNombreMursPlaces() {
+        return nombreMursPlaces;
     }
 
     public int getNombreDeplacements() {

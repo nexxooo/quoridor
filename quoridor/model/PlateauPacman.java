@@ -4,17 +4,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PlateauPacman extends Plateau{
-    private List<PacGomme> listePacGommes;
+    private List<PacGomme> listePacGomme;
 
     public PlateauPacman(int taille){
         super(taille);
-        this.listePacGommes = new ArrayList<>();
+        this.listePacGomme = new ArrayList<>();
     }
 
     // Avant d'ajouter l'élément, vérifie qu'il soit bien dans la grille
     public void ajouterPacGomme(PacGomme pacGomme){
         if (estDansGrille(pacGomme.getCoordonnees()))
-            listePacGommes.add(pacGomme);
+            listePacGomme.add(pacGomme);
     }
 
     public boolean aPacGomme(PacGomme pacGomme){
@@ -30,32 +30,5 @@ public class PlateauPacman extends Plateau{
             // Sinon, c'est Pacman qui perd une vie
             p.perdVie();
         }
-    }
-
-    @Override
-    public void traiterArrivee(Pion pion, Coordonnees cible) {
-        if (pion == null || cible == null) {
-            return;
-        }
-        for (PacGomme gomme : listePacGommes) {
-            if (!gomme.estMangee() && gomme.estA(cible)) {
-                gomme.manger();
-                pion.surPacGommeMangee(gomme);
-                break;
-            }
-        }
-    }
-
-    @Override
-    public boolean objectifModeTermine() {
-        if (listePacGommes.isEmpty()) {
-            return false;
-        }
-        for (PacGomme gomme : listePacGommes) {
-            if (!gomme.estMangee()) {
-                return false;
-            }
-        }
-        return true;
     }
 }
