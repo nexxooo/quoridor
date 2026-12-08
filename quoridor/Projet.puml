@@ -96,6 +96,8 @@ package "model" {
         +ajouterPacGomme(pacgomme : PacGomme)
         +aPacGomme(pacgomme : PacGomme) : Boolean
         +collisionPacmanFantome(p : Pacman, f : Fantome)
+        +traiterArrivee(pion : Pion, cible : Coordonnees)
+        +objectifModeTermine() : Boolean
     }
 
     class Plateau {
@@ -115,6 +117,8 @@ package "model" {
         +getTaille() : Integer
         +getListePions() : Pion[*]
         +getListeMurs() : Mur[*]
+        +traiterArrivee(pion : Pion, cible : Coordonnees)
+        +objectifModeTermine() : Boolean
     }
 
     class Joueur {
@@ -199,9 +203,9 @@ package "model" {
         -superMode : Boolean
         +<<create>> Pacman(coordonnees : Coordonnees)
         +getDeplacementsValides(plateau : Plateau) : Coordonnees[*]
-        +mangePacGomme(plateau : Plateau) : Boolean
+        +mangePacGomme(plateau : PlateauPacman) : Boolean
         +modeSuper() : Boolean
-        +activerModeSuper()
+        +activerModeSuper(actif : Boolean)
         +perdVie()
         +getVies() : Integer
         +surPacGommeMangee(gomme : PacGomme)

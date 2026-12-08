@@ -108,4 +108,12 @@ public class Plateau {
         return listeMurs;
     }
 
+    public void traiterArrivee(Pion pion, Coordonnees cible) {
+        // Rien par défaut sur un plateau classique
+    }
+
+    public boolean objectifModeTermine() {
+        return false;
+    }
+
 }

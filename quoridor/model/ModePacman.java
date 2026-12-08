@@ -10,6 +10,10 @@ public class ModePacman implements ModeStrategy {
     }
 
     @Override
+    public void initialiserPartie(Plateau plateau){
+
+    }
+    @Override
     public Boolean deplacerPion(Plateau plateau, Pion pion, Coordonnees cible) {
         if (plateau == null || pion == null || cible == null) {
             return false;

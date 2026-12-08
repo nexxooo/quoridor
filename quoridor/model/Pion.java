@@ -58,4 +58,13 @@ public class Pion extends Entite{
         }
         return valides;
     }
+
+    // Par défaut sans effet pour un pion générique
+    public void surPacGommeMangee(PacGomme gomme) {
+    }
+
+    // Par défaut un pion générique n'est pas éliminé
+    public boolean estElimine() {
+        return false;
+    }
 }
