@@ -183,6 +183,8 @@ package "model" {
         +<<create>> Pion(coordonnees : Coordonnees)
         +seDeplacer(cible : Coordonnees)
         +getDeplacementsValides(plateau : Plateau) : Coordonnees[*]
+        +surPacGommeMangee(gomme : PacGomme)
+        +estElimine() : Boolean
     }
 
     class Mur {
@@ -194,11 +196,16 @@ package "model" {
 
     class Pacman {
         -vies : Integer
+        -superMode : Boolean
         +<<create>> Pacman(coordonnees : Coordonnees)
         +getDeplacementsValides(plateau : Plateau) : Coordonnees[*]
-        +mangePacGomme() : Boolean
+        +mangePacGomme(plateau : Plateau) : Boolean
         +modeSuper() : Boolean
+        +activerModeSuper()
         +perdVie()
+        +getVies() : Integer
+        +surPacGommeMangee(gomme : PacGomme)
+        +estElimine() : Boolean
     }
 
     class Fantome {
