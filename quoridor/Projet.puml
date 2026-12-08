@@ -21,36 +21,32 @@ package "controller" {
         +<<create>> Controller()
         +demarrer()
         +showMenu()
-        +showParametres()
         +showParametres(modePacman : Boolean)
-        +initPartie(strategy : ModeStrategy)
         +initPartie(taille : Integer, nbJoueurs : Integer, nbMurs : Integer, modePacman : Boolean)
-        +initPartie(taille : Integer, nbJoueurs : Integer, nbMurs : Integer, strategy : ModeStrategy)
         +deplacerPion(cible : Coordonnees)
         +placerMur(debut : Coordonnees, fin : Coordonnees)
         +showFin()
         +rejouer()
-        +getPartie() : Partie
+        +getPositionsPions() : Coordonnees[*]
+        +getPositionPionActif() : Coordonnees
+        +getDeplacementsValides() : Coordonnees[*]
+        +getListeMurs() : Mur[*]
     }
 }
 
 package "views" {
     class Menu {
-        +<<create>> Menu()
         +<<create>> Menu(controller : Controller)
     }
 
     class Parametre {
         -modePacman : Boolean
         +<<create>> Parametre(controller : Controller)
-        +<<create>> Parametre(controller : Controller, modePacman : Boolean)
         +setModePacman(modePacman : Boolean)
     }
 
     class Fin {
-        +<<create>> Fin()
         +<<create>> Fin(controller : Controller)
-        +<<create>> Fin(controller : Controller, vainqueur : String)
         +setVainqueur(vainqueur : String)
         +afficherScoresPacman(pacGommesMangees : Integer, pacmanMange : Integer)
         +masquerScoresPacman()
@@ -58,10 +54,7 @@ package "views" {
 
     class Jeu {
         -taille : Integer
-        +<<create>> Jeu()
-        +<<create>> Jeu(controller : Controller)
         +<<create>> Jeu(controller : Controller, taille : Integer)
-        +setPartie(partie : Partie)
         +placerPion(x : Integer, y : Integer, nomImage : String)
         +retirerPion(x : Integer, y : Integer)
         +viderPions()
@@ -238,7 +231,6 @@ Fin -[hidden]right- Jeu
 Controller o-down-> "0..1\n-partie" Partie : pilote >
 
 Jeu -down[dashed]-|> Observer
-Jeu o-down-> "0..1\n-partie" Partie : consulte >
 
 ' ==================== Partie & Strategy ====================
 Observer -[hidden]right- Partie

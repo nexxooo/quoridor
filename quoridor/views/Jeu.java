@@ -1,19 +1,40 @@
 package views;
 
 import controller.Controller;
+import model.Coordonnees;
+import model.Mur;
+import model.Observer;
 
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.io.File;
-import javax.swing.*;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
 
-public class Jeu extends JFrame {
+public class Jeu extends JFrame implements Observer {
 
     private final Color FOND_SOMBRE = new Color(33, 37, 41);
     private final Color FOND_PLATEAU = new Color(24, 27, 30);
     private final Color COULEUR_CASE = new Color(52, 58, 64);
+    private final Color COULEUR_CASE_VALIDE = new Color(75, 88, 102);
     private final Color COULEUR_BORD_CASE = new Color(73, 80, 87);
     private final Color COULEUR_FENTE = new Color(24, 27, 30);
+    private final Color JAUNE_LOGO = new Color(249, 214, 2);
     private final Color ORANGE_LOGO = new Color(229, 78, 39);
+
+    private static final String[] ICONES_PIONS = {
+            "pion_jaune.png",
+            "pion_bleu.png",
+            "pion_rouge.png",
+            "pion_vert.png"
+    };
 
     private Controller controller;
     private int taille;
@@ -22,14 +43,6 @@ public class Jeu extends JFrame {
     private JButton[][] mursHorizontaux;
     private JButton[][] mursVerticaux;
     private JPanel[][] intersections;
-
-    public Jeu() {
-        this(null, 9);
-    }
-
-    public Jeu(Controller controller) {
-        this(controller, 9);
-    }
 
     public Jeu(Controller controller, int taille) {
         this.controller = controller;
@@ -146,13 +159,27 @@ public class Jeu extends JFrame {
     }
 
     private void onClicCase(int x, int y) {
-        // Les coordonnées (x, y) du bouton cliqué sont déjà connues directement ici
-        // TODO : if (controller != null) controller.deplacerPion(new Coordonnees(x, y));
+        if (controller != null) {
+            controller.deplacerPion(new Coordonnees(x, y));
+        }
     }
 
     private void onClicMur(int x, int y, boolean vertical) {
-        // Les coordonnées (x, y) et l'orientation de la fente cliquée sont déjà connues ici
-        // TODO : if (controller != null) controller.placerMur(...);
+        if (controller == null) {
+            return;
+        }
+        Coordonnees debut;
+        Coordonnees fin;
+        if (vertical) {
+            int yDebut = Math.min(y, taille - 2);
+            debut = new Coordonnees(x + 1, yDebut);
+            fin = new Coordonnees(x + 1, yDebut + 2);
+        } else {
+            int xDebut = Math.min(x, taille - 2);
+            debut = new Coordonnees(xDebut, y + 1);
+            fin = new Coordonnees(xDebut + 2, y + 1);
+        }
+        controller.placerMur(debut, fin);
     }
 
     public void placerPion(int x, int y, String nomImage) {
@@ -190,11 +217,98 @@ public class Jeu extends JFrame {
         return null;
     }
 
+    @Override
     public void updatePions() {
-        // TODO : rafraîchir l'affichage des pions sur cases[y][x]
+        if (controller == null) {
+            return;
+        }
+
+        viderPions();
+        List<Coordonnees> positions = controller.getPositionsPions();
+        for (int i = 0; i < positions.size(); i++) {
+            Coordonnees c = positions.get(i);
+            if (c != null) {
+                placerPion(c.getX(), c.getY(), ICONES_PIONS[i % ICONES_PIONS.length]);
+            }
+        }
+
+        rafraichirSurlignageCases();
     }
 
+    @Override
     public void updateMurs() {
-        // TODO : rafraîchir l'affichage des murs sur mursHorizontaux / mursVerticaux / intersections
+        if (controller == null) {
+            return;
+        }
+
+        for (int y = 0; y < taille - 1; y++) {
+            for (int x = 0; x < taille; x++) {
+                mursHorizontaux[y][x].setBackground(COULEUR_FENTE);
+            }
+        }
+        for (int y = 0; y < taille; y++) {
+            for (int x = 0; x < taille - 1; x++) {
+                mursVerticaux[y][x].setBackground(COULEUR_FENTE);
+            }
+        }
+        for (int y = 0; y < taille - 1; y++) {
+            for (int x = 0; x < taille - 1; x++) {
+                intersections[y][x].setBackground(COULEUR_FENTE);
+            }
+        }
+
+        for (Mur mur : controller.getListeMurs()) {
+            if (mur == null || mur.getCoordonnees() == null || mur.getCoordonneesFin() == null) {
+                continue;
+            }
+            Coordonnees d = mur.getCoordonnees();
+            Coordonnees f = mur.getCoordonneesFin();
+
+            if (d.getY() == f.getY()) {
+                int ySlot = d.getY() - 1;
+                int xStart = Math.min(d.getX(), f.getX());
+                if (ySlot >= 0 && ySlot < taille - 1 && xStart >= 0 && xStart + 1 < taille) {
+                    mursHorizontaux[ySlot][xStart].setBackground(ORANGE_LOGO);
+                    mursHorizontaux[ySlot][xStart + 1].setBackground(ORANGE_LOGO);
+                    intersections[ySlot][xStart].setBackground(ORANGE_LOGO);
+                }
+            } else if (d.getX() == f.getX()) {
+                int xSlot = d.getX() - 1;
+                int yStart = Math.min(d.getY(), f.getY());
+                if (xSlot >= 0 && xSlot < taille - 1 && yStart >= 0 && yStart + 1 < taille) {
+                    mursVerticaux[yStart][xSlot].setBackground(ORANGE_LOGO);
+                    mursVerticaux[yStart + 1][xSlot].setBackground(ORANGE_LOGO);
+                    intersections[yStart][xSlot].setBackground(ORANGE_LOGO);
+                }
+            }
+        }
+
+        rafraichirSurlignageCases();
+    }
+
+    private void rafraichirSurlignageCases() {
+        for (int y = 0; y < taille; y++) {
+            for (int x = 0; x < taille; x++) {
+                cases[y][x].setBackground(COULEUR_CASE);
+                cases[y][x].setBorder(BorderFactory.createLineBorder(COULEUR_BORD_CASE, 1));
+            }
+        }
+
+        if (controller == null) {
+            return;
+        }
+
+        Coordonnees pos = controller.getPositionPionActif();
+        if (pos != null && estDansGrille(pos.getX(), pos.getY())) {
+            cases[pos.getY()][pos.getX()].setBorder(BorderFactory.createLineBorder(JAUNE_LOGO, 3));
+        }
+
+        List<Coordonnees> valides = controller.getDeplacementsValides();
+        for (Coordonnees c : valides) {
+            if (c != null && estDansGrille(c.getX(), c.getY())) {
+                cases[c.getY()][c.getX()].setBackground(COULEUR_CASE_VALIDE);
+                cases[c.getY()][c.getX()].setBorder(BorderFactory.createLineBorder(JAUNE_LOGO, 2));
+            }
+        }
     }
 }

@@ -22,10 +22,6 @@ public class Menu extends JFrame {
     private JButton btnModeNormal;
     private JButton btnModePacman;
 
-    public Menu() {
-        this(null);
-    }
-
     public Menu(Controller controller) {
         this.controller = controller;
 
@@ -55,12 +51,16 @@ public class Menu extends JFrame {
 
         btnModeNormal = creerBouton("Mode Normal");
         btnModeNormal.addActionListener(e -> {
-            // TODO : déléguer au controller le choix du mode normal
+            if (controller != null) {
+                controller.showParametres(false);
+            }
         });
 
         btnModePacman = creerBouton("Mode Pac-Man");
         btnModePacman.addActionListener(e -> {
-            // TODO : déléguer au controller le choix du mode Pac-Man
+            if (controller != null) {
+                controller.showParametres(true);
+            }
         });
 
         gbc.fill = GridBagConstraints.HORIZONTAL;

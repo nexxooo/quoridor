@@ -18,15 +18,7 @@ public class Fin extends JFrame {
     private JButton btnRejouer;
     private JButton btnMenu;
 
-    public Fin() {
-        this(null, "");
-    }
-
     public Fin(Controller controller) {
-        this(controller, "");
-    }
-
-    public Fin(Controller controller, String vainqueur) {
         this.controller = controller;
 
         setTitle("Quoridor - Fin de partie");
@@ -52,7 +44,7 @@ public class Fin extends JFrame {
         lblVainqueur = new JLabel();
         lblVainqueur.setFont(lblVainqueur.getFont().deriveFont(Font.BOLD, 30f));
         lblVainqueur.setForeground(Color.WHITE);
-        setVainqueur(vainqueur);
+        setVainqueur("");
         gbc.gridy = 1;
         gbc.insets = new Insets(0, 0, 20, 0);
         panel.add(lblVainqueur, gbc);
@@ -71,12 +63,16 @@ public class Fin extends JFrame {
         // Boutons
         btnRejouer = creerBouton("Rejouer");
         btnRejouer.addActionListener(e -> {
-            // TODO : déléguer au controller pour recommencer une partie
+            if (controller != null) {
+                controller.rejouer();
+            }
         });
 
         btnMenu = creerBouton("Menu principal");
         btnMenu.addActionListener(e -> {
-            // TODO : déléguer au controller pour revenir au menu
+            if (controller != null) {
+                controller.showMenu();
+            }
         });
 
         gbc.fill = GridBagConstraints.HORIZONTAL;

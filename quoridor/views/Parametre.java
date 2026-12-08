@@ -30,12 +30,8 @@ public class Parametre extends JFrame {
     private boolean modePacman;
 
     public Parametre(Controller controller) {
-        this(controller, false);
-    }
-
-    public Parametre(Controller controller, boolean modePacman) {
         this.controller = controller;
-        this.modePacman = modePacman;
+        this.modePacman = false;
         setTitle("Quoridor - Paramètres");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(800, 600);
@@ -140,7 +136,21 @@ public class Parametre extends JFrame {
         valider.setOpaque(true);
         valider.setFocusPainted(false);
         valider.addActionListener(e -> {
-            // TODO : appeler initPartie sur le controller
+            if (controller != null) {
+                int taille = taille1.isSelected() ? 9 : 11;
+                int nbJoueurs = nbjoueur1.isSelected() ? 2 : 4;
+                int nbMurs;
+                if (nbJoueurs == 4) {
+                    nbMurs = 5;
+                } else if (nbmur1.isSelected()) {
+                    nbMurs = 8;
+                } else if (nbmur3.isSelected()) {
+                    nbMurs = 12;
+                } else {
+                    nbMurs = 10;
+                }
+                controller.initPartie(taille, nbJoueurs, nbMurs, modePacman);
+            }
         });
 
         gbc.gridy = 4;
