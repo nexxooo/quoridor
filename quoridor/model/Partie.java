@@ -18,6 +18,10 @@ public class Partie {
         this.partieFinie = false;
         if (this.strategy != null && this.plateau != null) {
             this.strategy.initialiserPartie(this.plateau);
+            Joueur actif = getJoueurActif();
+            if (actif != null && actif.getPion() != null) {
+                this.strategy.preparerTour(this.plateau, actif.getPion());
+            }
         }
     }
 
@@ -30,9 +34,15 @@ public class Partie {
         Boolean valide = strategy.deplacerPion(plateau, joueurActif.getPion(), cible);
         if (Boolean.TRUE.equals(valide)) {
             joueurActif.deplacerPion(cible);
+            strategy.apresDeplacement(plateau, joueurActif.getPion(), joueurs);
             if (estFini()) {
                 setPartieFinie();
-            } else {
+            } else if (strategy.doitRevenirAuPremierJoueur()) {
+                revenirAuPremierJoueur();
+            } else if (strategy.getPasRestants() <= 0
+                    || joueurActif.getPion().estElimine()
+                    || joueurActif.getPion().getDeplacementsValides(plateau).isEmpty()) {
+                strategy.finirTour(plateau, joueurActif.getPion());
                 passerAuJoueurSuivant();
             }
             plateau.notifyObserversPions();
@@ -41,10 +51,38 @@ public class Partie {
         return false;
     }
 
-    public void passerAuJoueurSuivant() {
-        if (joueurs != null && !joueurs.isEmpty()) {
-            indexJoueurActif = (indexJoueurActif + 1) % joueurs.size();
+    private void revenirAuPremierJoueur() {
+        if (joueurs == null || joueurs.isEmpty()) {
+            return;
         }
+        this.indexJoueurActif = 0;
+        Joueur premier = joueurs.get(0);
+        if (strategy != null && plateau != null && premier != null && premier.getPion() != null) {
+            strategy.preparerTour(plateau, premier.getPion());
+        }
+    }
+
+    public void passerAuJoueurSuivant() {
+        if (joueurs == null || joueurs.isEmpty()) {
+            return;
+        }
+        int essais = 0;
+        do {
+            indexJoueurActif = (indexJoueurActif + 1) % joueurs.size();
+            essais++;
+            Joueur candidat = joueurs.get(indexJoueurActif);
+            if (candidat != null && candidat.getPion() != null && !candidat.getPion().estElimine()) {
+                if (strategy != null && plateau != null) {
+                    strategy.preparerTour(plateau, candidat.getPion());
+                }
+                if (plateau == null || !candidat.getPion().getDeplacementsValides(plateau).isEmpty()) {
+                    return;
+                }
+                if (strategy != null) {
+                    strategy.finirTour(plateau, candidat.getPion());
+                }
+            }
+        } while (essais < joueurs.size());
     }
 
     public boolean placerMur(Coordonnees debut, Coordonnees fin) {
@@ -59,12 +97,13 @@ public class Partie {
             if (mur == null) {
                 return false;
             }
+            plateau.ajouterMur(mur);
             if (estFini()) {
                 setPartieFinie();
             } else {
                 passerAuJoueurSuivant();
             }
-            plateau.ajouterMur(mur);
+            plateau.notifyObserversPions();
             return true;
         }
         return false;
@@ -93,6 +132,17 @@ public class Partie {
         return getJoueurActif();
     }
 
+    public String getNomVainqueur() {
+        if (!partieFinie || strategy == null) {
+            return "";
+        }
+        return strategy.getNomVainqueur(plateau, joueurs, getJoueurActif());
+    }
+
+    public int getPasRestants() {
+        return (strategy != null) ? strategy.getPasRestants() : 0;
+    }
+
     public ModeStrategy getStrategy() {
         return strategy;
     }
@@ -101,6 +151,10 @@ public class Partie {
         this.strategy = strategy;
         if (this.strategy != null && this.plateau != null) {
             this.strategy.initialiserPartie(this.plateau);
+            Joueur actif = getJoueurActif();
+            if (actif != null && actif.getPion() != null) {
+                this.strategy.preparerTour(this.plateau, actif.getPion());
+            }
         }
     }
 
@@ -118,5 +172,4 @@ public class Partie {
     public List<Joueur> getJoueurs() {
         return joueurs;
     }
-
 }

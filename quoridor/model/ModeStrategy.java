@@ -14,4 +14,16 @@ public interface ModeStrategy {
     public abstract void enregistrerPositionsDepart(Plateau plateau);
 
     public abstract Boolean estFini(Plateau plateau, List<Joueur> joueurs);
+
+    public abstract void preparerTour(Plateau plateau, Pion pion);
+
+    public abstract void apresDeplacement(Plateau plateau, Pion pion, List<Joueur> joueurs);
+
+    public abstract void finirTour(Plateau plateau, Pion pion);
+
+    public abstract int getPasRestants();
+
+    public abstract boolean doitRevenirAuPremierJoueur();
+
+    public abstract String getNomVainqueur(Plateau plateau, List<Joueur> joueurs, Joueur joueurActif);
 }

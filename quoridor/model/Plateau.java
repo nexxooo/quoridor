@@ -24,6 +24,11 @@ public class Plateau {
         notifyObserversMurs();
     }
 
+    public void viderMurs() {
+        listeMurs.clear();
+        notifyObserversMurs();
+    }
+
     // Avant d'ajouter l'élément, vérifie qu'il soit bien dans la grille
     public void ajouterPion(Pion pion) {
         if (pion != null && estDansGrille(pion.getCoordonnees())) {
@@ -51,15 +56,21 @@ public class Plateau {
     }
 
     public boolean estCaseLibre(Coordonnees c) {
-        // Parcours de la liste des pions
+        // Parcours de la liste des pions actifs (non éliminés)
         for (Pion pion : listePions){
-            // Si un des éléments de la liste est sur la même case que la coordonnée entrée en paramètre, la case est occupée (renvoie false)
-            if (pion.estA(c)){
+            if (pion != null && !pion.estElimine() && pion.estA(c)){
                 return false;
             }
         }
-        // Sinon tout va bien, donc on renvoie true
         return true;
+    }
+
+    public boolean estCaseInterditeFantome(Coordonnees c) {
+        return false;
+    }
+
+    public boolean contientPacman(Coordonnees c) {
+        return false;
     }
 
 

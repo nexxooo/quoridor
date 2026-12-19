@@ -2,22 +2,29 @@ package controller;
 
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.JOptionPane;
 import model.Coordonnees;
+import model.Fantome;
 import model.Joueur;
 import model.ModeClassique;
+import model.ModePacman;
 import model.ModeStrategy;
 import model.Mur;
+import model.PacGomme;
+import model.Pacman;
 import model.Partie;
 import model.Pion;
 import model.Plateau;
+import model.PlateauPacman;
 import views.Fin;
 import views.Jeu;
 import views.Menu;
 import views.Parametre;
 
 public class Controller {
+    private static final int TAILLE_PACMAN = 9;
+
     private Partie partie;
+    private boolean modePacmanActif;
 
     private Menu menu;
     private Parametre parametre;
@@ -25,6 +32,7 @@ public class Controller {
     private Fin fin;
 
     public Controller() {
+        this.modePacmanActif = false;
         this.menu = new Menu(this);
         this.parametre = new Parametre(this);
         this.fin = new Fin(this);
@@ -49,12 +57,28 @@ public class Controller {
     }
 
     public void initPartiePacman() {
-        JOptionPane.showMessageDialog(
-                menu,
-                "Le mode Pac-Man n'est pas encore implémenté dans le modèle.",
-                "Mode Pac-Man",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+        nettoyerVueJeu();
+        this.modePacmanActif = true;
+
+        PlateauPacman plateau = new PlateauPacman(TAILLE_PACMAN);
+        plateau.initialiserPacGommes();
+        plateau.genererMursAleatoires();
+
+        List<Joueur> joueurs = creerJoueursPacman(plateau);
+
+        ModeStrategy strategy = new ModePacman();
+        this.partie = new Partie(plateau, joueurs, strategy);
+
+        this.jeu = new Jeu(this, TAILLE_PACMAN);
+        plateau.addObserver(this.jeu);
+
+        plateau.notifyObserversPions();
+        plateau.notifyObserversMurs();
+
+        menu.setVisible(false);
+        parametre.setVisible(false);
+        fin.setVisible(false);
+        this.jeu.setVisible(true);
     }
 
     public void initPartie(int taille, int nbJoueurs, int nbMurs) {
@@ -63,6 +87,7 @@ public class Controller {
         int nbMursEffectif = (nbJoueursEffectif == 4) ? 5 : nbMurs;
 
         nettoyerVueJeu();
+        this.modePacmanActif = false;
 
         Plateau plateau = new Plateau(tailleGrille);
         List<Joueur> joueurs = creerJoueursClassique(tailleGrille, nbJoueursEffectif, nbMursEffectif);
@@ -98,7 +123,7 @@ public class Controller {
     }
 
     public void placerMur(Coordonnees debut, Coordonnees fin) {
-        if (partie == null || debut == null || fin == null || partie.isPartieFinie()) {
+        if (partie == null || debut == null || fin == null || partie.isPartieFinie() || modePacmanActif) {
             return;
         }
 
@@ -109,12 +134,15 @@ public class Controller {
     }
 
     public void showFin() {
-        String nomVainqueur = "";
-        if (partie != null && partie.getVainqueur() != null) {
-            nomVainqueur = partie.getVainqueur().getNom();
-        }
+        String nomVainqueur = (partie != null) ? partie.getNomVainqueur() : "";
         fin.setVainqueur(nomVainqueur);
-        fin.masquerScoresPacman();
+
+        if (estModePacman() && partie != null && partie.getPlateau() instanceof PlateauPacman) {
+            PlateauPacman pp = (PlateauPacman) partie.getPlateau();
+            fin.afficherScoresPacman(pp.getNbPacGommesMangees(), pp.getScoreFantomes());
+        } else {
+            fin.masquerScoresPacman();
+        }
 
         if (jeu != null) {
             jeu.setVisible(false);
@@ -125,6 +153,10 @@ public class Controller {
     }
 
     public void rejouer() {
+        if (modePacmanActif) {
+            initPartiePacman();
+            return;
+        }
         if (partie == null || partie.getPlateau() == null || partie.getJoueurs() == null || partie.getJoueurs().isEmpty()) {
             showParametres();
             return;
@@ -136,14 +168,51 @@ public class Controller {
         initPartie(taille, nbJoueurs, nbMurs);
     }
 
+    public boolean estModePacman() {
+        return modePacmanActif;
+    }
+
     public List<Coordonnees> getPositionsPions() {
         List<Coordonnees> positions = new ArrayList<>();
         if (partie == null || partie.getJoueurs() == null) {
             return positions;
         }
         for (Joueur joueur : partie.getJoueurs()) {
-            if (joueur != null && joueur.getPion() != null && joueur.getPion().getCoordonnees() != null) {
+            if (joueur != null && joueur.getPion() != null && !joueur.getPion().estElimine()) {
                 positions.add(joueur.getPion().getCoordonnees());
+            } else {
+                positions.add(null);
+            }
+        }
+        return positions;
+    }
+
+    public List<String> getIconesPions() {
+        List<String> icones = new ArrayList<>();
+        if (modePacmanActif) {
+            icones.add("pacman.png");
+            icones.add("fantome_orange.png");
+            icones.add("fantome_bleu.png");
+            icones.add("fantome_rouge.png");
+            icones.add("fantome_rose.png");
+        } else {
+            icones.add("pion_jaune.png");
+            icones.add("pion_bleu.png");
+            icones.add("pion_rouge.png");
+            icones.add("pion_vert.png");
+        }
+        return icones;
+    }
+
+    public List<Coordonnees> getPositionsPacGommesRestantes() {
+        List<Coordonnees> positions = new ArrayList<>();
+        if (!modePacmanActif || partie == null || !(partie.getPlateau() instanceof PlateauPacman)) {
+            return positions;
+        }
+        PlateauPacman pp = (PlateauPacman) partie.getPlateau();
+        for (PacGomme gomme : pp.getListePacGomme()) {
+            if (gomme != null && !gomme.estMangee() && gomme.getCoordonnees() != null) {
+                positions.add(gomme.getCoordonnees());
             }
         }
         return positions;
@@ -154,7 +223,7 @@ public class Controller {
             return null;
         }
         Joueur actif = partie.getJoueurActif();
-        if (actif == null || actif.getPion() == null) {
+        if (actif == null || actif.getPion() == null || actif.getPion().estElimine()) {
             return null;
         }
         return actif.getPion().getCoordonnees();
@@ -165,7 +234,7 @@ public class Controller {
             return new ArrayList<>();
         }
         Joueur actif = partie.getJoueurActif();
-        if (actif == null || actif.getPion() == null) {
+        if (actif == null || actif.getPion() == null || actif.getPion().estElimine()) {
             return new ArrayList<>();
         }
         List<Coordonnees> valides = actif.getPion().getDeplacementsValides(partie.getPlateau());
@@ -177,6 +246,86 @@ public class Controller {
             return new ArrayList<>();
         }
         return partie.getPlateau().getListeMurs();
+    }
+
+    public String getNomJoueurActif() {
+        if (partie == null || partie.getJoueurActif() == null) {
+            return "";
+        }
+        return partie.getJoueurActif().getNom();
+    }
+
+    public int getPasRestants() {
+        return (partie != null) ? partie.getPasRestants() : 0;
+    }
+
+    public boolean estPacmanEnModeSuper() {
+        if (!modePacmanActif || partie == null || !(partie.getPlateau() instanceof PlateauPacman)) {
+            return false;
+        }
+        Pacman pacman = ((PlateauPacman) partie.getPlateau()).getPacman();
+        return pacman != null && pacman.modeSuper();
+    }
+
+    public boolean estFantomeActifFrenetique() {
+        if (!modePacmanActif || partie == null || partie.getJoueurActif() == null) {
+            return false;
+        }
+        Pion pion = partie.getJoueurActif().getPion();
+        return (pion instanceof Fantome) && ((Fantome) pion).getEstFrenetique();
+    }
+
+    public int getViesPacman() {
+        if (!modePacmanActif || partie == null || !(partie.getPlateau() instanceof PlateauPacman)) {
+            return 0;
+        }
+        return ((PlateauPacman) partie.getPlateau()).getNbViesPacman();
+    }
+
+    public int getNbPacGommesMangees() {
+        if (!modePacmanActif || partie == null || !(partie.getPlateau() instanceof PlateauPacman)) {
+            return 0;
+        }
+        return ((PlateauPacman) partie.getPlateau()).getNbPacGommesMangees();
+    }
+
+    public List<String> getInfosJoueursClassique() {
+        List<String> infos = new ArrayList<>();
+        if (partie == null || partie.getJoueurs() == null) {
+            return infos;
+        }
+        for (Joueur j : partie.getJoueurs()) {
+            if (j != null) {
+                infos.add(j.getNom() + " — Murs : " + j.getNombreMursRestants()
+                        + " restants (" + j.getNombreMursPlaces() + " placés) | Coups : "
+                        + j.getNombreDeplacements());
+            }
+        }
+        return infos;
+    }
+
+    private List<Joueur> creerJoueursPacman(PlateauPacman plateau) {
+        List<Joueur> joueurs = new ArrayList<>();
+
+        Pacman pacman = new Pacman(new Coordonnees(4, 4));
+        Fantome orange = new Fantome(new Coordonnees(4, 0));
+        Fantome bleu = new Fantome(new Coordonnees(0, 4));
+        Fantome rouge = new Fantome(new Coordonnees(4, 8));
+        Fantome rose = new Fantome(new Coordonnees(8, 4));
+
+        plateau.ajouterPacman(pacman);
+        plateau.ajouterFantome(orange);
+        plateau.ajouterFantome(bleu);
+        plateau.ajouterFantome(rouge);
+        plateau.ajouterFantome(rose);
+
+        joueurs.add(new Joueur("Pac-Man", pacman));
+        joueurs.add(new Joueur("Fantôme Orange", orange));
+        joueurs.add(new Joueur("Fantôme Bleu", bleu));
+        joueurs.add(new Joueur("Fantôme Rouge", rouge));
+        joueurs.add(new Joueur("Fantôme Rose", rose));
+
+        return joueurs;
     }
 
     private List<Joueur> creerJoueursClassique(int taille, int nbJoueurs, int nbMursParJoueur) {

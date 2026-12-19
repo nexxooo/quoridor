@@ -250,4 +250,31 @@ public class ModeClassique implements ModeStrategy {
         }
         return false;
     }
+
+    @Override
+    public void preparerTour(Plateau plateau, Pion pion) {
+    }
+
+    @Override
+    public void apresDeplacement(Plateau plateau, Pion pion, List<Joueur> joueurs) {
+    }
+
+    @Override
+    public void finirTour(Plateau plateau, Pion pion) {
+    }
+
+    @Override
+    public int getPasRestants() {
+        return 0;
+    }
+
+    @Override
+    public boolean doitRevenirAuPremierJoueur() {
+        return false;
+    }
+
+    @Override
+    public String getNomVainqueur(Plateau plateau, List<Joueur> joueurs, Joueur joueurActif) {
+        return (joueurActif != null) ? joueurActif.getNom() : "";
+    }
 }
