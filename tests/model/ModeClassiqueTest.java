@@ -15,7 +15,7 @@ class ModeClassiqueTest {
     }
 
     @Test
-    void testInitialiserPartieEnregistrerPositionsDepartEtEstFini() {
+    void testInitialiserPartieEtEstFini() {
         Plateau plateau = new Plateau(9);
         Pion p1 = new Pion(new Coordonnees(4, 8));
         Pion p2 = new Pion(new Coordonnees(4, 0));
@@ -34,14 +34,16 @@ class ModeClassiqueTest {
         p1.setCoordonnees(3, 0);
         assertTrue(mode.estFini(plateau, joueurs));
 
-        // Ré-enregistrement avec p1 au bord gauche (0, 4) -> arrivée à x = 8
-        p1.setCoordonnees(0, 4);
-        p2.setCoordonnees(8, 4);
-        mode.enregistrerPositionsDepart(plateau);
-        assertFalse(mode.estFini(plateau, joueurs));
+        // Cas 4 joueurs : pion parti du bord gauche (0, 4) -> arrivée en x = 8
+        Plateau plateau4J = new Plateau(9);
+        Pion pGauche = new Pion(new Coordonnees(0, 4));
+        plateau4J.ajouterPion(pGauche);
+        List<Joueur> joueurs4J = new ArrayList<>();
+        joueurs4J.add(new Joueur("JGauche", pGauche));
+        assertFalse(mode.estFini(plateau4J, joueurs4J));
 
-        p1.setCoordonnees(8, 2);
-        assertTrue(mode.estFini(plateau, joueurs));
+        pGauche.setCoordonnees(8, 2);
+        assertTrue(mode.estFini(plateau4J, joueurs4J));
     }
 
     @Test
@@ -96,11 +98,9 @@ class ModeClassiqueTest {
         joueurs.add(j1);
 
         ModeClassique mode = new ModeClassique();
-        assertDoesNotThrow(() -> mode.preparerTour(plateau, p1));
-        assertDoesNotThrow(() -> mode.apresDeplacement(plateau, p1, joueurs));
+        assertEquals(1, mode.calculerPasTour(plateau, p1));
+        assertFalse(mode.apresDeplacement(plateau, p1, joueurs));
         assertDoesNotThrow(() -> mode.finirTour(plateau, p1));
-        assertEquals(0, mode.getPasRestants());
-        assertFalse(mode.doitRevenirAuPremierJoueur());
         assertEquals("Joueur 1", mode.getNomVainqueur(plateau, joueurs, j1));
         assertEquals("", mode.getNomVainqueur(plateau, joueurs, null));
     }

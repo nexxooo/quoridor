@@ -138,9 +138,7 @@ public class Parametre extends JFrame {
                 int taille = taille1.isSelected() ? 9 : 11;
                 int nbJoueurs = nbjoueur1.isSelected() ? 2 : 4;
                 int nbMurs;
-                if (nbJoueurs == 4) {
-                    nbMurs = 5;
-                } else if (nbmur1.isSelected()) {
+                if (nbmur1.isSelected()) {
                     nbMurs = 8;
                 } else if (nbmur3.isSelected()) {
                     nbMurs = 12;

@@ -57,8 +57,8 @@ public class Plateau {
 
     public boolean estCaseLibre(Coordonnees c) {
         // Parcours de la liste des pions actifs (non éliminés)
-        for (Pion pion : listePions){
-            if (pion != null && !pion.estElimine() && pion.estA(c)){
+        for (Pion pion : listePions) {
+            if (pion != null && !pion.estElimine() && pion.estA(c)) {
                 return false;
             }
         }
@@ -73,12 +73,11 @@ public class Plateau {
         return false;
     }
 
-
     public boolean aUnMurEntre(Coordonnees c1, Coordonnees c2) {
         if (c1 == null || c2 == null)
             return false;
 
-        for (Mur mur : listeMurs){
+        for (Mur mur : listeMurs) {
             if (mur.bloquePassage(c1, c2))
                 return true;
         }
@@ -119,12 +118,32 @@ public class Plateau {
         return listeMurs;
     }
 
-    public void traiterArrivee(Pion pion, Coordonnees cible) {
-        // Rien par défaut sur un plateau classique
+    // Retourne true si une réinitialisation de manche doit être déclenchée
+    public boolean traiterArrivee(Pion pion, Coordonnees cible) {
+        return false;
     }
 
     public boolean objectifModeTermine() {
         return false;
     }
 
+    public List<Coordonnees> getPositionsPacGommesRestantes() {
+        return new ArrayList<>();
+    }
+
+    public boolean estPacmanEnModeSuper() {
+        return false;
+    }
+
+    public int getNbViesPacman() {
+        return 0;
+    }
+
+    public int getNbPacGommesMangees() {
+        return 0;
+    }
+
+    public int getScoreFantomes() {
+        return 0;
+    }
 }

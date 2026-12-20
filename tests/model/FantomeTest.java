@@ -11,10 +11,13 @@ class FantomeTest {
     void testGetEtSetEstFrenetique() {
         Fantome f = new Fantome(new Coordonnees(4, 0));
         assertFalse(f.getEstFrenetique());
+        assertFalse(f.estFrenetique());
         f.setEstFrenetique(true);
         assertTrue(f.getEstFrenetique());
+        assertTrue(f.estFrenetique());
         f.setEstFrenetique(false);
         assertFalse(f.getEstFrenetique());
+        assertFalse(f.estFrenetique());
     }
 
     @Test

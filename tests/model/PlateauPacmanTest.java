@@ -31,6 +31,7 @@ class PlateauPacmanTest {
         plateau.initialiserPacGommes();
 
         assertEquals(4, plateau.getListePacGomme().size());
+        assertEquals(4, plateau.getPositionsPacGommesRestantes().size());
         assertTrue(plateau.aPacGommeNonMangee(new Coordonnees(1, 1)));
         assertTrue(plateau.aPacGommeNonMangee(new Coordonnees(7, 1)));
         assertTrue(plateau.aPacGommeNonMangee(new Coordonnees(1, 7)));
@@ -61,16 +62,15 @@ class PlateauPacmanTest {
         plateau.ajouterPacman(pacman);
         plateau.ajouterFantome(fantome);
 
-        // Sans mode Super -> Pac-Man perd 1 vie et pacmanAttrapeCeCoup est vrai
-        plateau.collisionPacmanFantome(pacman, fantome);
+        // Sans mode Super -> Pac-Man perd 1 vie et renvoie true
+        assertTrue(plateau.collisionPacmanFantome(pacman, fantome));
         assertEquals(2, plateau.getNbViesPacman());
         assertEquals(1, plateau.getScoreFantomes());
-        assertTrue(plateau.consommerPacmanAttrape());
-        assertFalse(plateau.consommerPacmanAttrape());
 
-        // En mode Super -> fantôme éliminé
+        // En mode Super -> fantôme éliminé et renvoie false
         pacman.activerModeSuper(true);
-        plateau.collisionPacmanFantome(pacman, fantome);
+        assertTrue(plateau.estPacmanEnModeSuper());
+        assertFalse(plateau.collisionPacmanFantome(pacman, fantome));
         assertTrue(fantome.getEstElimine());
         assertEquals(2, plateau.getNbViesPacman());
     }
@@ -85,8 +85,9 @@ class PlateauPacmanTest {
         assertFalse(plateau.objectifModeTermine());
         assertEquals(0, plateau.getNbPacGommesMangees());
 
-        plateau.traiterArrivee(pacman, new Coordonnees(1, 1));
+        assertFalse(plateau.traiterArrivee(pacman, new Coordonnees(1, 1)));
         assertEquals(1, plateau.getNbPacGommesMangees());
+        assertEquals(3, plateau.getPositionsPacGommesRestantes().size());
         assertTrue(pacman.modeSuper());
         assertFalse(plateau.aPacGommeNonMangee(new Coordonnees(1, 1)));
         assertFalse(plateau.objectifModeTermine());

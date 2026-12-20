@@ -1,8 +1,6 @@
 package views;
 
 import controller.Controller;
-import model.Coordonnees;
-import model.Mur;
 import model.Observer;
 
 import java.awt.Color;
@@ -259,26 +257,14 @@ public class Jeu extends JFrame implements Observer {
 
     private void onClicCase(int x, int y) {
         if (controller != null) {
-            controller.deplacerPion(new Coordonnees(x, y));
+            controller.deplacerPion(x, y);
         }
     }
 
     private void onClicMur(int x, int y, boolean vertical) {
-        if (controller == null || controller.estModePacman()) {
-            return;
+        if (controller != null) {
+            controller.placerMur(x, y, vertical);
         }
-        Coordonnees debut;
-        Coordonnees fin;
-        if (vertical) {
-            int yDebut = Math.min(y, taille - 2);
-            debut = new Coordonnees(x + 1, yDebut);
-            fin = new Coordonnees(x + 1, yDebut + 2);
-        } else {
-            int xDebut = Math.min(x, taille - 2);
-            debut = new Coordonnees(xDebut, y + 1);
-            fin = new Coordonnees(xDebut + 2, y + 1);
-        }
-        controller.placerMur(debut, fin);
     }
 
     public void placerPion(int x, int y, String nomImage) {
@@ -324,20 +310,18 @@ public class Jeu extends JFrame implements Observer {
 
         viderPions();
 
-        if (controller.estModePacman()) {
-            for (Coordonnees c : controller.getPositionsPacGommesRestantes()) {
-                if (c != null) {
-                    placerPion(c.getX(), c.getY(), "pacgomme.png");
-                }
+        for (int[] c : controller.getPositionsPacGommesRestantes()) {
+            if (c != null && c.length == 2) {
+                placerPion(c[0], c[1], "pacgomme.png");
             }
         }
 
-        List<Coordonnees> positions = controller.getPositionsPions();
+        List<int[]> positions = controller.getPositionsPions();
         List<String> icones = controller.getIconesPions();
         for (int i = 0; i < positions.size(); i++) {
-            Coordonnees c = positions.get(i);
-            if (c != null && !icones.isEmpty()) {
-                placerPion(c.getX(), c.getY(), icones.get(i % icones.size()));
+            int[] c = positions.get(i);
+            if (c != null && c.length == 2 && !icones.isEmpty()) {
+                placerPion(c[0], c[1], icones.get(i % icones.size()));
             }
         }
 
@@ -367,24 +351,26 @@ public class Jeu extends JFrame implements Observer {
             }
         }
 
-        for (Mur mur : controller.getListeMurs()) {
-            if (mur == null || mur.getCoordonnees() == null || mur.getCoordonneesFin() == null) {
+        for (int[] mur : controller.getCoordonneesMurs()) {
+            if (mur == null || mur.length < 4) {
                 continue;
             }
-            Coordonnees d = mur.getCoordonnees();
-            Coordonnees f = mur.getCoordonneesFin();
+            int dx = mur[0];
+            int dy = mur[1];
+            int fx = mur[2];
+            int fy = mur[3];
 
-            if (d.getY() == f.getY()) {
-                int ySlot = d.getY() - 1;
-                int xStart = Math.min(d.getX(), f.getX());
+            if (dy == fy) {
+                int ySlot = dy - 1;
+                int xStart = Math.min(dx, fx);
                 if (ySlot >= 0 && ySlot < taille - 1 && xStart >= 0 && xStart + 1 < taille) {
                     mursHorizontaux[ySlot][xStart].setBackground(ORANGE_LOGO);
                     mursHorizontaux[ySlot][xStart + 1].setBackground(ORANGE_LOGO);
                     intersections[ySlot][xStart].setBackground(ORANGE_LOGO);
                 }
-            } else if (d.getX() == f.getX()) {
-                int xSlot = d.getX() - 1;
-                int yStart = Math.min(d.getY(), f.getY());
+            } else if (dx == fx) {
+                int xSlot = dx - 1;
+                int yStart = Math.min(dy, fy);
                 if (xSlot >= 0 && xSlot < taille - 1 && yStart >= 0 && yStart + 1 < taille) {
                     mursVerticaux[yStart][xSlot].setBackground(ORANGE_LOGO);
                     mursVerticaux[yStart + 1][xSlot].setBackground(ORANGE_LOGO);
@@ -466,16 +452,16 @@ public class Jeu extends JFrame implements Observer {
             return;
         }
 
-        Coordonnees pos = controller.getPositionPionActif();
-        if (pos != null && estDansGrille(pos.getX(), pos.getY())) {
-            cases[pos.getY()][pos.getX()].setBorder(BorderFactory.createLineBorder(JAUNE_LOGO, 3));
+        int[] pos = controller.getPositionPionActif();
+        if (pos != null && pos.length == 2 && estDansGrille(pos[0], pos[1])) {
+            cases[pos[1]][pos[0]].setBorder(BorderFactory.createLineBorder(JAUNE_LOGO, 3));
         }
 
-        List<Coordonnees> valides = controller.getDeplacementsValides();
-        for (Coordonnees c : valides) {
-            if (c != null && estDansGrille(c.getX(), c.getY())) {
-                cases[c.getY()][c.getX()].setBackground(COULEUR_CASE_VALIDE);
-                cases[c.getY()][c.getX()].setBorder(BorderFactory.createLineBorder(JAUNE_LOGO, 2));
+        List<int[]> valides = controller.getDeplacementsValides();
+        for (int[] c : valides) {
+            if (c != null && c.length == 2 && estDansGrille(c[0], c[1])) {
+                cases[c[1]][c[0]].setBackground(COULEUR_CASE_VALIDE);
+                cases[c[1]][c[0]].setBorder(BorderFactory.createLineBorder(JAUNE_LOGO, 2));
             }
         }
     }

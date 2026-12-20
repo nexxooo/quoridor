@@ -13,14 +13,12 @@ public class PlateauPacman extends Plateau {
     private List<PacGomme> listePacGomme;
     private Pacman pacman;
     private List<Fantome> listeFantomes;
-    private boolean pacmanAttrapeCeCoup;
     private Random random;
 
     public PlateauPacman(int taille) {
         super(taille);
         this.listePacGomme = new ArrayList<>();
         this.listeFantomes = new ArrayList<>();
-        this.pacmanAttrapeCeCoup = false;
         this.random = new Random();
     }
 
@@ -218,26 +216,29 @@ public class PlateauPacman extends Plateau {
         return pacman != null && !pacman.estElimine() && pacman.estA(c);
     }
 
-    public void collisionPacmanFantome(Pacman p, Fantome f) {
+    // Retourne true si Pac-Man a été attrapé (perte d'une vie)
+    public boolean collisionPacmanFantome(Pacman p, Fantome f) {
         if (p == null || f == null || f.getEstElimine()) {
-            return;
+            return false;
         }
         if (p.estA(f.getCoordonnees())) {
             if (p.modeSuper()) {
                 f.setEstElimine(true);
+                return false;
             } else {
                 p.perdVie();
-                this.pacmanAttrapeCeCoup = true;
+                return true;
             }
         }
+        return false;
     }
 
     @Override
-    public void traiterArrivee(Pion pion, Coordonnees cible) {
+    public boolean traiterArrivee(Pion pion, Coordonnees cible) {
         if (pion == null || cible == null) {
-            return;
+            return false;
         }
-        this.pacmanAttrapeCeCoup = false;
+        boolean pacmanAttrape = false;
 
         if (pion == pacman) {
             for (PacGomme gomme : listePacGomme) {
@@ -248,22 +249,19 @@ public class PlateauPacman extends Plateau {
                 }
             }
             for (Fantome f : listeFantomes) {
-                collisionPacmanFantome(pacman, f);
+                if (collisionPacmanFantome(pacman, f)) {
+                    pacmanAttrape = true;
+                }
             }
         } else {
             for (Fantome f : listeFantomes) {
                 if (f == pion) {
-                    collisionPacmanFantome(pacman, f);
+                    pacmanAttrape = collisionPacmanFantome(pacman, f);
                     break;
                 }
             }
         }
-    }
-
-    public boolean consommerPacmanAttrape() {
-        boolean attrape = this.pacmanAttrapeCeCoup;
-        this.pacmanAttrapeCeCoup = false;
-        return attrape;
+        return pacmanAttrape;
     }
 
     @Override
@@ -279,6 +277,22 @@ public class PlateauPacman extends Plateau {
         return true;
     }
 
+    @Override
+    public List<Coordonnees> getPositionsPacGommesRestantes() {
+        List<Coordonnees> positions = new ArrayList<>();
+        for (PacGomme gomme : listePacGomme) {
+            if (gomme != null && !gomme.estMangee() && gomme.getCoordonnees() != null) {
+                positions.add(gomme.getCoordonnees());
+            }
+        }
+        return positions;
+    }
+
+    @Override
+    public boolean estPacmanEnModeSuper() {
+        return pacman != null && pacman.modeSuper();
+    }
+
     public Pacman getPacman() {
         return pacman;
     }
@@ -291,6 +305,7 @@ public class PlateauPacman extends Plateau {
         return listePacGomme;
     }
 
+    @Override
     public int getNbPacGommesMangees() {
         int count = 0;
         for (PacGomme gomme : listePacGomme) {
@@ -301,10 +316,12 @@ public class PlateauPacman extends Plateau {
         return count;
     }
 
+    @Override
     public int getNbViesPacman() {
         return (pacman != null) ? pacman.getVies() : 0;
     }
 
+    @Override
     public int getScoreFantomes() {
         return (pacman != null) ? (3 - pacman.getVies()) : 0;
     }

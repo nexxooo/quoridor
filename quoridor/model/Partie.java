@@ -7,6 +7,7 @@ public class Partie {
     private List<Joueur> joueurs;
     private ModeStrategy strategy;
     private int indexJoueurActif;
+    private int pasRestants;
     private boolean partieFinie;
 
     // Constructeur
@@ -15,13 +16,20 @@ public class Partie {
         this.joueurs = joueurs;
         this.strategy = strategy;
         this.indexJoueurActif = 0;
+        this.pasRestants = 0;
         this.partieFinie = false;
         if (this.strategy != null && this.plateau != null) {
             this.strategy.initialiserPartie(this.plateau);
-            Joueur actif = getJoueurActif();
-            if (actif != null && actif.getPion() != null) {
-                this.strategy.preparerTour(this.plateau, actif.getPion());
-            }
+            preparerTourJoueurActif();
+        }
+    }
+
+    private void preparerTourJoueurActif() {
+        Joueur actif = getJoueurActif();
+        if (strategy != null && plateau != null && actif != null && actif.getPion() != null) {
+            this.pasRestants = strategy.calculerPasTour(plateau, actif.getPion());
+        } else {
+            this.pasRestants = 0;
         }
     }
 
@@ -34,12 +42,16 @@ public class Partie {
         Boolean valide = strategy.deplacerPion(plateau, joueurActif.getPion(), cible);
         if (Boolean.TRUE.equals(valide)) {
             joueurActif.deplacerPion(cible);
-            strategy.apresDeplacement(plateau, joueurActif.getPion(), joueurs);
+            if (this.pasRestants > 0) {
+                this.pasRestants--;
+            }
+            boolean mancheReinitialisee = strategy.apresDeplacement(plateau, joueurActif.getPion(), joueurs);
             if (estFini()) {
+                this.pasRestants = 0;
                 setPartieFinie();
-            } else if (strategy.doitRevenirAuPremierJoueur()) {
+            } else if (mancheReinitialisee) {
                 revenirAuPremierJoueur();
-            } else if (strategy.getPasRestants() <= 0
+            } else if (this.pasRestants <= 0
                     || joueurActif.getPion().estElimine()
                     || joueurActif.getPion().getDeplacementsValides(plateau).isEmpty()) {
                 strategy.finirTour(plateau, joueurActif.getPion());
@@ -56,10 +68,7 @@ public class Partie {
             return;
         }
         this.indexJoueurActif = 0;
-        Joueur premier = joueurs.get(0);
-        if (strategy != null && plateau != null && premier != null && premier.getPion() != null) {
-            strategy.preparerTour(plateau, premier.getPion());
-        }
+        preparerTourJoueurActif();
     }
 
     public void passerAuJoueurSuivant() {
@@ -72,9 +81,7 @@ public class Partie {
             essais++;
             Joueur candidat = joueurs.get(indexJoueurActif);
             if (candidat != null && candidat.getPion() != null && !candidat.getPion().estElimine()) {
-                if (strategy != null && plateau != null) {
-                    strategy.preparerTour(plateau, candidat.getPion());
-                }
+                preparerTourJoueurActif();
                 if (plateau == null || !candidat.getPion().getDeplacementsValides(plateau).isEmpty()) {
                     return;
                 }
@@ -99,6 +106,7 @@ public class Partie {
             }
             plateau.ajouterMur(mur);
             if (estFini()) {
+                this.pasRestants = 0;
                 setPartieFinie();
             } else {
                 passerAuJoueurSuivant();
@@ -140,7 +148,7 @@ public class Partie {
     }
 
     public int getPasRestants() {
-        return (strategy != null) ? strategy.getPasRestants() : 0;
+        return pasRestants;
     }
 
     public ModeStrategy getStrategy() {
@@ -151,10 +159,7 @@ public class Partie {
         this.strategy = strategy;
         if (this.strategy != null && this.plateau != null) {
             this.strategy.initialiserPartie(this.plateau);
-            Joueur actif = getJoueurActif();
-            if (actif != null && actif.getPion() != null) {
-                this.strategy.preparerTour(this.plateau, actif.getPion());
-            }
+            preparerTourJoueurActif();
         }
     }
 

@@ -115,6 +115,11 @@ class PlateauTest {
         assertFalse(plateau.estCaseInterditeFantome(new Coordonnees(1, 1)));
         assertFalse(plateau.contientPacman(new Coordonnees(4, 4)));
         assertFalse(plateau.objectifModeTermine());
-        assertDoesNotThrow(() -> plateau.traiterArrivee(new Pion(new Coordonnees(4, 4)), new Coordonnees(4, 4)));
+        assertFalse(plateau.traiterArrivee(new Pion(new Coordonnees(4, 4)), new Coordonnees(4, 4)));
+        assertTrue(plateau.getPositionsPacGommesRestantes().isEmpty());
+        assertFalse(plateau.estPacmanEnModeSuper());
+        assertEquals(0, plateau.getNbViesPacman());
+        assertEquals(0, plateau.getNbPacGommesMangees());
+        assertEquals(0, plateau.getScoreFantomes());
     }
 }

@@ -36,15 +36,13 @@ class ModePacmanTest {
     }
 
     @Test
-    void testInitialiserPartieEtEnregistrerPositionsDepart() {
+    void testInitialiserPartie() {
         PlateauPacman plateau = creerPlateauPacmanAvecPions();
         ModePacman mode = new ModePacman();
 
         mode.initialiserPartie(plateau);
         assertEquals(4, plateau.getListePacGomme().size());
         assertEquals(6, plateau.getListeMurs().size());
-
-        assertDoesNotThrow(() -> mode.enregistrerPositionsDepart(plateau));
     }
 
     @Test
@@ -63,37 +61,32 @@ class ModePacmanTest {
     }
 
     @Test
-    void testPreparerTourGetPasRestantsEtFinirTour() {
+    void testCalculerPasTourEtFinirTour() {
         PlateauPacman plateau = creerPlateauPacmanAvecPions();
         Pacman pacman = plateau.getPacman();
         Fantome orange = plateau.getListeFantomes().get(0); // (4, 0) en ligne de mire
         ModePacman mode = new ModePacman();
 
         // Tour de Pac-Man : 2 pas (E2 niv 1)
-        mode.preparerTour(plateau, pacman);
-        assertEquals(2, mode.getPasRestants());
+        assertEquals(2, mode.calculerPasTour(plateau, pacman));
         pacman.activerModeSuper(true);
         mode.finirTour(plateau, pacman);
-        assertEquals(0, mode.getPasRestants());
         assertFalse(pacman.modeSuper());
 
         // Fantôme en ligne de mire sans mur : mode frénétique = 2 pas (E3 niv 2)
-        mode.preparerTour(plateau, orange);
+        assertEquals(2, mode.calculerPasTour(plateau, orange));
         assertTrue(orange.getEstFrenetique());
-        assertEquals(2, mode.getPasRestants());
         mode.finirTour(plateau, orange);
         assertFalse(orange.getEstFrenetique());
-        assertEquals(0, mode.getPasRestants());
 
         // Fantôme hors ligne de mire : mode normal = 1 pas
         orange.setCoordonnees(2, 0);
-        mode.preparerTour(plateau, orange);
+        assertEquals(1, mode.calculerPasTour(plateau, orange));
         assertFalse(orange.getEstFrenetique());
-        assertEquals(1, mode.getPasRestants());
     }
 
     @Test
-    void testApresDeplacementEtDoitRevenirAuPremierJoueur() {
+    void testApresDeplacementCollisionsEtReinitialisationManche() {
         PlateauPacman plateau = creerPlateauPacmanAvecPions();
         List<Joueur> joueurs = creerListeJoueurs(plateau);
         ModePacman mode = new ModePacman();
@@ -103,35 +96,30 @@ class ModePacmanTest {
         Pacman pacman = plateau.getPacman();
         Fantome orange = plateau.getListeFantomes().get(0);
 
-        // Pac-Man mange une Pac-gomme en (1,1)
-        mode.preparerTour(plateau, pacman);
+        // Pac-Man mange une Pac-gomme en (1,1) -> pas de reset de manche
         pacman.setCoordonnees(1, 1);
-        mode.apresDeplacement(plateau, pacman, joueurs);
-        assertEquals(1, mode.getPasRestants());
+        assertFalse(mode.apresDeplacement(plateau, pacman, joueurs));
         assertEquals(1, plateau.getNbPacGommesMangees());
         assertTrue(pacman.modeSuper());
-        assertFalse(mode.doitRevenirAuPremierJoueur());
 
-        // Fantôme éliminé par Pac-Man en mode Super (E4 niv 1)
+        // Fantôme éliminé par Pac-Man en mode Super (E4 niv 1) -> pas de reset de manche
         orange.setCoordonnees(2, 1);
         pacman.setCoordonnees(2, 1);
-        mode.apresDeplacement(plateau, pacman, joueurs);
+        assertFalse(mode.apresDeplacement(plateau, pacman, joueurs));
         assertTrue(orange.getEstElimine());
 
         // Un autre fantôme attrape Pac-Man (hors Super) -> -1 vie + reset manche sauf Pac-gommes (E5 niv 2)
         pacman.activerModeSuper(false);
         Fantome bleu = plateau.getListeFantomes().get(1);
-        mode.preparerTour(plateau, bleu);
         bleu.setCoordonnees(2, 1);
-        mode.apresDeplacement(plateau, bleu, joueurs);
+        assertTrue(mode.apresDeplacement(plateau, bleu, joueurs));
 
         assertEquals(2, pacman.getVies());
-        assertEquals(0, mode.getPasRestants());
-        assertTrue(mode.doitRevenirAuPremierJoueur());
-        assertFalse(mode.doitRevenirAuPremierJoueur()); // consommé
         assertEquals(4, pacman.getCoordonnees().getX());
         assertEquals(4, pacman.getCoordonnees().getY());
         assertFalse(orange.getEstElimine());
+        assertEquals(4, orange.getCoordonnees().getX());
+        assertEquals(0, orange.getCoordonnees().getY());
         assertEquals(1, plateau.getNbPacGommesMangees());
     }
 

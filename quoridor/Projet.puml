@@ -15,24 +15,23 @@ class Main {
 package "controller" {
     class Controller {
         -{static} TAILLE_PACMAN : Integer
-        -modePacmanActif : Boolean
         +<<create>> Controller()
         +demarrer()
         +showMenu()
         +showParametres()
         +initPartiePacman()
         +initPartie(taille : Integer, nbJoueurs : Integer, nbMurs : Integer)
-        +deplacerPion(cible : Coordonnees)
-        +placerMur(debut : Coordonnees, fin : Coordonnees)
+        +deplacerPion(x : Integer, y : Integer)
+        +placerMur(x : Integer, y : Integer, vertical : Boolean)
         +showFin()
         +rejouer()
         +estModePacman() : Boolean
-        +getPositionsPions() : Coordonnees[*]
+        +getPositionsPions() : Integer[*]
         +getIconesPions() : String[*]
-        +getPositionsPacGommesRestantes() : Coordonnees[*]
-        +getPositionPionActif() : Coordonnees
-        +getDeplacementsValides() : Coordonnees[*]
-        +getListeMurs() : Mur[*]
+        +getPositionsPacGommesRestantes() : Integer[*]
+        +getPositionPionActif() : Integer[2]
+        +getDeplacementsValides() : Integer[*]
+        +getCoordonneesMurs() : Integer[*]
         +getNomJoueurActif() : String
         +getPasRestants() : Integer
         +estPacmanEnModeSuper() : Boolean
@@ -79,6 +78,7 @@ package "model" {
 
     class Partie {
         -indexJoueurActif : Integer
+        -pasRestants : Integer
         -partieFinie : Boolean
         +<<create>> Partie(plateau : Plateau, joueurs : Joueur[*], strategy : ModeStrategy)
         +deplacerPion(cible : Coordonnees) : Boolean
@@ -102,19 +102,15 @@ package "model" {
         +{abstract} initialiserPartie(plateau : Plateau)
         +{abstract} deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
         +{abstract} placerMur(plateau : Plateau, pion : Pion, debut : Coordonnees, fin : Coordonnees) : Boolean
-        +{abstract} enregistrerPositionsDepart(plateau : Plateau)
         +{abstract} estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
-        +{abstract} preparerTour(plateau : Plateau, pion : Pion)
-        +{abstract} apresDeplacement(plateau : Plateau, pion : Pion, joueurs : Joueur[*])
+        +{abstract} calculerPasTour(plateau : Plateau, pion : Pion) : Integer
+        +{abstract} apresDeplacement(plateau : Plateau, pion : Pion, joueurs : Joueur[*]) : Boolean
         +{abstract} finirTour(plateau : Plateau, pion : Pion)
-        +{abstract} getPasRestants() : Integer
-        +{abstract} doitRevenirAuPremierJoueur() : Boolean
         +{abstract} getNomVainqueur(plateau : Plateau, joueurs : Joueur[*], joueurActif : Joueur) : String
     }
 
     class PlateauPacman {
         -{static} NB_MURS_PACMAN : Integer
-        -pacmanAttrapeCeCoup : Boolean
         +<<create>> PlateauPacman(taille : Integer)
         +ajouterPacman(pacman : Pacman)
         +ajouterFantome(fantome : Fantome)
@@ -126,10 +122,11 @@ package "model" {
         +aPacGommeNonMangee(cible : Coordonnees) : Boolean
         +estCaseInterditeFantome(c : Coordonnees) : Boolean
         +contientPacman(c : Coordonnees) : Boolean
-        +collisionPacmanFantome(p : Pacman, f : Fantome)
-        +traiterArrivee(pion : Pion, cible : Coordonnees)
-        +consommerPacmanAttrape() : Boolean
+        +collisionPacmanFantome(p : Pacman, f : Fantome) : Boolean
+        +traiterArrivee(pion : Pion, cible : Coordonnees) : Boolean
         +objectifModeTermine() : Boolean
+        +getPositionsPacGommesRestantes() : Coordonnees[*]
+        +estPacmanEnModeSuper() : Boolean
         +getPacman() : Pacman
         +getListeFantomes() : Fantome[*]
         +getListePacGomme() : PacGomme[*]
@@ -158,8 +155,13 @@ package "model" {
         +getTaille() : Integer
         +getListePions() : Pion[*]
         +getListeMurs() : Mur[*]
-        +traiterArrivee(pion : Pion, cible : Coordonnees)
+        +traiterArrivee(pion : Pion, cible : Coordonnees) : Boolean
         +objectifModeTermine() : Boolean
+        +getPositionsPacGommesRestantes() : Coordonnees[*]
+        +estPacmanEnModeSuper() : Boolean
+        +getNbViesPacman() : Integer
+        +getNbPacGommesMangees() : Integer
+        +getScoreFantomes() : Integer
     }
 
     class Joueur {
@@ -182,18 +184,15 @@ package "model" {
         +<<create>> ModeClassique()
         +getNomMode() : String
         +initialiserPartie(plateau : Plateau)
-        +enregistrerPositionsDepart(plateau : Plateau)
         -aAtteintLigneArrivee(depart : Coordonnees, actuelle : Coordonnees, taille : Integer) : Boolean
         -mursEnConflit(d1 : Coordonnees, f1 : Coordonnees, d2 : Coordonnees, f2 : Coordonnees) : Boolean
         -peutAtteindreArrivee(plateau : Plateau, murCandidat : Mur, positionActuelle : Coordonnees, depart : Coordonnees) : Boolean
         +deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
         +placerMur(plateau : Plateau, pion : Pion, debut : Coordonnees, fin : Coordonnees) : Boolean
         +estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
-        +preparerTour(plateau : Plateau, pion : Pion)
-        +apresDeplacement(plateau : Plateau, pion : Pion, joueurs : Joueur[*])
+        +calculerPasTour(plateau : Plateau, pion : Pion) : Integer
+        +apresDeplacement(plateau : Plateau, pion : Pion, joueurs : Joueur[*]) : Boolean
         +finirTour(plateau : Plateau, pion : Pion)
-        +getPasRestants() : Integer
-        +doitRevenirAuPremierJoueur() : Boolean
         +getNomVainqueur(plateau : Plateau, joueurs : Joueur[*], joueurActif : Joueur) : String
     }
 
@@ -201,19 +200,14 @@ package "model" {
         -{static} PAS_PACMAN : Integer
         -{static} PAS_FANTOME_NORMAL : Integer
         -{static} PAS_FANTOME_FRENETIQUE : Integer
-        -pasRestants : Integer
-        -revenirAuPremierJoueur : Boolean
         +<<create>> ModePacman()
         +getNomMode() : String
         +initialiserPartie(plateau : Plateau)
-        +enregistrerPositionsDepart(plateau : Plateau)
         +deplacerPion(plateau : Plateau, pion : Pion, cible : Coordonnees) : Boolean
         +placerMur(plateau : Plateau, pion : Pion, debut : Coordonnees, fin : Coordonnees) : Boolean
-        +preparerTour(plateau : Plateau, pion : Pion)
-        +apresDeplacement(plateau : Plateau, pion : Pion, joueurs : Joueur[*])
+        +calculerPasTour(plateau : Plateau, pion : Pion) : Integer
+        +apresDeplacement(plateau : Plateau, pion : Pion, joueurs : Joueur[*]) : Boolean
         +finirTour(plateau : Plateau, pion : Pion)
-        +getPasRestants() : Integer
-        +doitRevenirAuPremierJoueur() : Boolean
         -reinitialiserManche(plateauPacman : PlateauPacman)
         +estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
         +getNomVainqueur(plateau : Plateau, joueurs : Joueur[*], joueurActif : Joueur) : String
@@ -247,10 +241,12 @@ package "model" {
 
     class Pion {
         +<<create>> Pion(coordonnees : Coordonnees)
+        +getPositionDepart() : Coordonnees
         +seDeplacer(cible : Coordonnees)
         +getDeplacementsValides(plateau : Plateau) : Coordonnees[*]
         +surPacGommeMangee(gomme : PacGomme)
         +estElimine() : Boolean
+        +estFrenetique() : Boolean
     }
 
     class Mur {
@@ -285,6 +281,7 @@ package "model" {
         +aPacmanEnLigneDeMire(plateau : Plateau, posPacman : Coordonnees) : Boolean
         +reinitialiserManche(depart : Coordonnees)
         +getEstFrenetique() : Boolean
+        +estFrenetique() : Boolean
         +getEstElimine() : Boolean
         +estElimine() : Boolean
         +setEstFrenetique(frenetique : Boolean)
@@ -346,6 +343,7 @@ Mur -up-|> Entite
 PacGomme -[hidden]right- Pion
 Pion -[hidden]right- Mur
 
+Pion *-up-> "0..1\n-positionDepart" Coordonnees : demarre sur >
 Mur *-up-> "-coordonneesFin" Coordonnees : se termine sur >
 
 Pacman -up-|> Pion

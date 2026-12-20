@@ -69,6 +69,17 @@ class PionTest {
     }
 
     @Test
+    void testGetPositionDepartEtEstFrenetique() {
+        Pion pion = new Pion(new Coordonnees(4, 8));
+        pion.seDeplacer(new Coordonnees(4, 7));
+
+        // La position de départ reste inchangée après un déplacement
+        assertEquals(4, pion.getPositionDepart().getX());
+        assertEquals(8, pion.getPositionDepart().getY());
+        assertFalse(pion.estFrenetique());
+    }
+
+    @Test
     void testEstElimine() {
         Pion pion = new Pion(new Coordonnees(4, 4));
         assertFalse(pion.estElimine());

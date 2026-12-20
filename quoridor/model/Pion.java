@@ -3,9 +3,18 @@ package model;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Pion extends Entite{
+public class Pion extends Entite {
+    private final Coordonnees positionDepart;
+
     public Pion(Coordonnees coordonnees) {
         super(coordonnees);
+        this.positionDepart = (coordonnees != null)
+                ? new Coordonnees(coordonnees.getX(), coordonnees.getY())
+                : null;
+    }
+
+    public Coordonnees getPositionDepart() {
+        return positionDepart;
     }
 
     public void seDeplacer(Coordonnees cible) {
@@ -65,6 +74,11 @@ public class Pion extends Entite{
 
     // Par défaut un pion générique n'est pas éliminé
     public boolean estElimine() {
+        return false;
+    }
+
+    // Par défaut un pion générique n'est pas en mode frénétique
+    public boolean estFrenetique() {
         return false;
     }
 }

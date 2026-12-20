@@ -1,17 +1,11 @@
 package model;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class ModePacman implements ModeStrategy {
     private static final int PAS_PACMAN = 2;
     private static final int PAS_FANTOME_NORMAL = 1;
     private static final int PAS_FANTOME_FRENETIQUE = 2;
-
-    private final Map<Pion, Coordonnees> positionsDepart = new HashMap<>();
-    private int pasRestants = 0;
-    private boolean revenirAuPremierJoueur = false;
 
     @Override
     public String getNomMode() {
@@ -20,7 +14,6 @@ public class ModePacman implements ModeStrategy {
 
     @Override
     public void initialiserPartie(Plateau plateau) {
-        enregistrerPositionsDepart(plateau);
         if (plateau instanceof PlateauPacman) {
             PlateauPacman plateauPacman = (PlateauPacman) plateau;
             if (plateauPacman.getListePacGomme().isEmpty()) {
@@ -28,20 +21,6 @@ public class ModePacman implements ModeStrategy {
             }
             if (plateauPacman.getListeMurs().isEmpty()) {
                 plateauPacman.genererMursAleatoires();
-            }
-        }
-    }
-
-    @Override
-    public void enregistrerPositionsDepart(Plateau plateau) {
-        positionsDepart.clear();
-        if (plateau == null || plateau.getListePions() == null) {
-            return;
-        }
-        for (Pion pion : plateau.getListePions()) {
-            if (pion != null && pion.getCoordonnees() != null) {
-                Coordonnees c = pion.getCoordonnees();
-                positionsDepart.put(pion, new Coordonnees(c.getX(), c.getY()));
             }
         }
     }
@@ -72,11 +51,11 @@ public class ModePacman implements ModeStrategy {
     }
 
     @Override
-    public void preparerTour(Plateau plateau, Pion pion) {
-        this.revenirAuPremierJoueur = false;
+    public int calculerPasTour(Plateau plateau, Pion pion) {
         if (pion instanceof Pacman) {
-            this.pasRestants = PAS_PACMAN;
-        } else if (pion instanceof Fantome) {
+            return PAS_PACMAN;
+        }
+        if (pion instanceof Fantome) {
             Fantome fantome = (Fantome) pion;
             boolean frenetique = false;
             if (plateau instanceof PlateauPacman) {
@@ -86,33 +65,23 @@ public class ModePacman implements ModeStrategy {
                 }
             }
             fantome.setEstFrenetique(frenetique);
-            this.pasRestants = frenetique ? PAS_FANTOME_FRENETIQUE : PAS_FANTOME_NORMAL;
-        } else {
-            this.pasRestants = 1;
+            return frenetique ? PAS_FANTOME_FRENETIQUE : PAS_FANTOME_NORMAL;
         }
+        return 1;
     }
 
     @Override
-    public void apresDeplacement(Plateau plateau, Pion pion, List<Joueur> joueurs) {
+    public boolean apresDeplacement(Plateau plateau, Pion pion, List<Joueur> joueurs) {
         if (plateau == null || pion == null) {
-            return;
+            return false;
         }
 
-        plateau.traiterArrivee(pion, pion.getCoordonnees());
-        if (this.pasRestants > 0) {
-            this.pasRestants--;
+        boolean pacmanAttrape = plateau.traiterArrivee(pion, pion.getCoordonnees());
+        if (pacmanAttrape && plateau instanceof PlateauPacman && !Boolean.TRUE.equals(estFini(plateau, joueurs))) {
+            reinitialiserManche((PlateauPacman) plateau);
+            return true;
         }
-
-        if (plateau instanceof PlateauPacman) {
-            PlateauPacman plateauPacman = (PlateauPacman) plateau;
-            if (plateauPacman.consommerPacmanAttrape()) {
-                this.pasRestants = 0;
-                if (!Boolean.TRUE.equals(estFini(plateau, joueurs))) {
-                    reinitialiserManche(plateauPacman);
-                    this.revenirAuPremierJoueur = true;
-                }
-            }
-        }
+        return false;
     }
 
     @Override
@@ -122,29 +91,16 @@ public class ModePacman implements ModeStrategy {
         } else if (pion instanceof Fantome) {
             ((Fantome) pion).setEstFrenetique(false);
         }
-        this.pasRestants = 0;
-    }
-
-    @Override
-    public int getPasRestants() {
-        return pasRestants;
-    }
-
-    @Override
-    public boolean doitRevenirAuPremierJoueur() {
-        boolean res = this.revenirAuPremierJoueur;
-        this.revenirAuPremierJoueur = false;
-        return res;
     }
 
     private void reinitialiserManche(PlateauPacman plateauPacman) {
         Pacman pacman = plateauPacman.getPacman();
         if (pacman != null) {
-            pacman.reinitialiserManche(positionsDepart.get(pacman));
+            pacman.reinitialiserManche(pacman.getPositionDepart());
         }
         for (Fantome fantome : plateauPacman.getListeFantomes()) {
             if (fantome != null) {
-                fantome.reinitialiserManche(positionsDepart.get(fantome));
+                fantome.reinitialiserManche(fantome.getPositionDepart());
             }
         }
     }

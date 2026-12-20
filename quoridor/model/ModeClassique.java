@@ -1,49 +1,23 @@
 package model;
 
 import java.util.ArrayDeque;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Queue;
 
 public class ModeClassique implements ModeStrategy {
-    public String getNomMode(){
+
+    @Override
+    public String getNomMode() {
         return "Classique";
     }
 
-    private final Map<Pion, Coordonnees> positionsDepart = new HashMap<>();
-
     @Override
     public void initialiserPartie(Plateau plateau) {
-    /*
-    A appeler quand les pions sont placés, mais avant le premier tour
-     */
-        positionsDepart.clear();
-        if (plateau == null || plateau.getListePions() == null) {
-            return;
-        }
-        for (Pion pion : plateau.getListePions()) {
-            if (pion != null && pion.getCoordonnees() != null) {
-                Coordonnees c = pion.getCoordonnees();
-                positionsDepart.put(pion, new Coordonnees(c.getX(), c.getY()));
-            }
-        }
-    }
-    @Override
-    public void enregistrerPositionsDepart(Plateau plateau){
-        positionsDepart.clear();
-        if (plateau == null || plateau.getListePions() == null) {
-            return;
-        }
-        for (Pion pion : plateau.getListePions()) {
-            if (pion != null && pion.getCoordonnees() != null) {
-                Coordonnees c = pion.getCoordonnees();
-                positionsDepart.put(pion, new Coordonnees(c.getX(), c.getY()));
-            }
-        }
+        // Les pions connaissent déjà leur position de départ dès leur création
     }
 
-    public Boolean estFini(Plateau plateau, List<Joueur> joueurs){
+    @Override
+    public Boolean estFini(Plateau plateau, List<Joueur> joueurs) {
         if (plateau == null || joueurs == null || joueurs.isEmpty()) {
             return false;
         }
@@ -56,10 +30,7 @@ public class ModeClassique implements ModeStrategy {
             }
 
             Pion pion = joueur.getPion();
-            Coordonnees depart = positionsDepart.get(pion);
-            Coordonnees actuelle = pion.getCoordonnees();
-
-            if (aAtteintLigneArrivee(depart, actuelle, taille)) {
+            if (aAtteintLigneArrivee(pion.getPositionDepart(), pion.getCoordonnees(), taille)) {
                 return true;
             }
         }
@@ -97,7 +68,8 @@ public class ModeClassique implements ModeStrategy {
         return false;
     }
 
-    public Boolean deplacerPion(Plateau plateau, Pion pion, Coordonnees cible){
+    @Override
+    public Boolean deplacerPion(Plateau plateau, Pion pion, Coordonnees cible) {
         if (plateau == null || pion == null || cible == null) {
             return false;
         }
@@ -113,6 +85,7 @@ public class ModeClassique implements ModeStrategy {
         return false;
     }
 
+    @Override
     public Boolean placerMur(Plateau plateau, Pion pion, Coordonnees debut, Coordonnees fin) {
         if (plateau == null || debut == null || fin == null) {
             return false;
@@ -158,13 +131,11 @@ public class ModeClassique implements ModeStrategy {
 
         // Vérification qu'aucun joueur n'est totalement bloqué (BFS)
         Mur murCandidat = new Mur(new Coordonnees(x1, y1), new Coordonnees(x2, y2));
-        for (Map.Entry<Pion, Coordonnees> entry : positionsDepart.entrySet()) {
-            Pion p = entry.getKey();
-            Coordonnees depart = entry.getValue();
-            if (p == null || p.getCoordonnees() == null || depart == null) {
+        for (Pion p : plateau.getListePions()) {
+            if (p == null || p.getCoordonnees() == null || p.getPositionDepart() == null) {
                 continue;
             }
-            if (!peutAtteindreArrivee(plateau, murCandidat, p.getCoordonnees(), depart)) {
+            if (!peutAtteindreArrivee(plateau, murCandidat, p.getCoordonnees(), p.getPositionDepart())) {
                 return false;
             }
         }
@@ -252,25 +223,17 @@ public class ModeClassique implements ModeStrategy {
     }
 
     @Override
-    public void preparerTour(Plateau plateau, Pion pion) {
+    public int calculerPasTour(Plateau plateau, Pion pion) {
+        return 1;
     }
 
     @Override
-    public void apresDeplacement(Plateau plateau, Pion pion, List<Joueur> joueurs) {
+    public boolean apresDeplacement(Plateau plateau, Pion pion, List<Joueur> joueurs) {
+        return false;
     }
 
     @Override
     public void finirTour(Plateau plateau, Pion pion) {
-    }
-
-    @Override
-    public int getPasRestants() {
-        return 0;
-    }
-
-    @Override
-    public boolean doitRevenirAuPremierJoueur() {
-        return false;
     }
 
     @Override

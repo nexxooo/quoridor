@@ -91,6 +91,11 @@ public class Fantome extends Pion {
         return this.estFrenetique;
     }
 
+    @Override
+    public boolean estFrenetique() {
+        return this.estFrenetique;
+    }
+
     public boolean getEstElimine() {
         return this.estElimine;
     }
