@@ -133,6 +133,10 @@ package "model" {
         +getNbPacGommesMangees() : Integer
         +getNbViesPacman() : Integer
         +getScoreFantomes() : Integer
+        +preparerMode()
+        +reinitialiserManche()
+        +getPositionPacman() : Coordonnees
+        +estPacmanElimine() : Boolean
     }
 
     class Plateau {
@@ -162,6 +166,10 @@ package "model" {
         +getNbViesPacman() : Integer
         +getNbPacGommesMangees() : Integer
         +getScoreFantomes() : Integer
+        +preparerMode()
+        +reinitialiserManche()
+        +getPositionPacman() : Coordonnees
+        +estPacmanElimine() : Boolean
     }
 
     class Joueur {
@@ -197,9 +205,6 @@ package "model" {
     }
 
     class ModePacman {
-        -{static} PAS_PACMAN : Integer
-        -{static} PAS_FANTOME_NORMAL : Integer
-        -{static} PAS_FANTOME_FRENETIQUE : Integer
         +<<create>> ModePacman()
         +getNomMode() : String
         +initialiserPartie(plateau : Plateau)
@@ -208,7 +213,6 @@ package "model" {
         +calculerPasTour(plateau : Plateau, pion : Pion) : Integer
         +apresDeplacement(plateau : Plateau, pion : Pion, joueurs : Joueur[*]) : Boolean
         +finirTour(plateau : Plateau, pion : Pion)
-        -reinitialiserManche(plateauPacman : PlateauPacman)
         +estFini(plateau : Plateau, joueurs : Joueur[*]) : Boolean
         +getNomVainqueur(plateau : Plateau, joueurs : Joueur[*], joueurActif : Joueur) : String
     }
@@ -247,6 +251,8 @@ package "model" {
         +surPacGommeMangee(gomme : PacGomme)
         +estElimine() : Boolean
         +estFrenetique() : Boolean
+        +preparerTour(plateau : Plateau) : Integer
+        +finDeTour()
     }
 
     class Mur {
@@ -265,6 +271,7 @@ package "model" {
         +mangePacGomme(plateau : PlateauPacman) : Boolean
         +modeSuper() : Boolean
         +activerModeSuper(actif : Boolean)
+        +preparerTour(plateau : Plateau) : Integer
         +finDeTour()
         +reinitialiserManche(depart : Coordonnees)
         +perdVie()
@@ -279,6 +286,8 @@ package "model" {
         +<<create>> Fantome(coordonnees : Coordonnees)
         +getDeplacementsValides(plateau : Plateau) : Coordonnees[*]
         +aPacmanEnLigneDeMire(plateau : Plateau, posPacman : Coordonnees) : Boolean
+        +preparerTour(plateau : Plateau) : Integer
+        +finDeTour()
         +reinitialiserManche(depart : Coordonnees)
         +getEstFrenetique() : Boolean
         +estFrenetique() : Boolean

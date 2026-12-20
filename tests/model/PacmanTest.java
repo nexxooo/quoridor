@@ -42,6 +42,7 @@ class PacmanTest {
     @Test
     void testSurPacGommeMangeeEtFinDeTour() {
         Pacman pacman = new Pacman(new Coordonnees(1, 1));
+        assertEquals(2, pacman.preparerTour(new PlateauPacman(9)));
         pacman.surPacGommeMangee(null);
         assertFalse(pacman.modeSuper());
 

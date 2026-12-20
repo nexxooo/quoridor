@@ -121,5 +121,9 @@ class PlateauTest {
         assertEquals(0, plateau.getNbViesPacman());
         assertEquals(0, plateau.getNbPacGommesMangees());
         assertEquals(0, plateau.getScoreFantomes());
+        assertNull(plateau.getPositionPacman());
+        assertFalse(plateau.estPacmanElimine());
+        assertDoesNotThrow(() -> plateau.preparerMode());
+        assertDoesNotThrow(() -> plateau.reinitialiserManche());
     }
 }

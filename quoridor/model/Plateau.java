@@ -146,4 +146,18 @@ public class Plateau {
     public int getScoreFantomes() {
         return 0;
     }
+
+    public void preparerMode() {
+    }
+
+    public void reinitialiserManche() {
+    }
+
+    public Coordonnees getPositionPacman() {
+        return null;
+    }
+
+    public boolean estPacmanElimine() {
+        return false;
+    }
 }

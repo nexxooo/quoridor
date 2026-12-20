@@ -81,4 +81,13 @@ public class Pion extends Entite {
     public boolean estFrenetique() {
         return false;
     }
+
+    // Par défaut un pion dispose d'1 pas par tour
+    public int preparerTour(Plateau plateau) {
+        return 1;
+    }
+
+    // Par défaut rien à nettoyer en fin de tour
+    public void finDeTour() {
+    }
 }

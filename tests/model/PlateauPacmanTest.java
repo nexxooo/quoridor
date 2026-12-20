@@ -98,4 +98,36 @@ class PlateauPacmanTest {
         assertEquals(4, plateau.getNbPacGommesMangees());
         assertTrue(plateau.objectifModeTermine());
     }
+
+    @Test
+    void testPreparerModeReinitialiserMancheEtEtatPacman() {
+        PlateauPacman plateau = new PlateauPacman(9);
+        Pacman pacman = new Pacman(new Coordonnees(4, 4));
+        Fantome orange = new Fantome(new Coordonnees(4, 0));
+        plateau.ajouterPacman(pacman);
+        plateau.ajouterFantome(orange);
+
+        plateau.preparerMode();
+        assertEquals(4, plateau.getListePacGomme().size());
+        assertEquals(6, plateau.getListeMurs().size());
+        assertEquals(4, plateau.getPositionPacman().getX());
+        assertFalse(plateau.estPacmanElimine());
+
+        pacman.setCoordonnees(2, 2);
+        orange.setCoordonnees(2, 3);
+        orange.setEstElimine(true);
+        plateau.reinitialiserManche();
+
+        assertEquals(4, pacman.getCoordonnees().getX());
+        assertEquals(4, pacman.getCoordonnees().getY());
+        assertEquals(4, orange.getCoordonnees().getX());
+        assertEquals(0, orange.getCoordonnees().getY());
+        assertFalse(orange.estElimine());
+
+        pacman.perdVie();
+        pacman.perdVie();
+        pacman.perdVie();
+        assertTrue(plateau.estPacmanElimine());
+        assertNull(plateau.getPositionPacman());
+    }
 }

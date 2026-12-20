@@ -97,6 +97,27 @@ class FantomeTest {
         assertFalse(orange.aPacmanEnLigneDeMire(plateau, new Coordonnees(2, 4)));
     }
 
+    @Test
+    void testPreparerTourEtFinDeTour() {
+        PlateauPacman plateau = new PlateauPacman(9);
+        Pacman pacman = new Pacman(new Coordonnees(4, 4));
+        Fantome orange = new Fantome(new Coordonnees(4, 0));
+        plateau.ajouterPacman(pacman);
+        plateau.ajouterFantome(orange);
+
+        // En ligne de mire -> 2 pas + frénétique
+        assertEquals(2, orange.preparerTour(plateau));
+        assertTrue(orange.estFrenetique());
+
+        orange.finDeTour();
+        assertFalse(orange.estFrenetique());
+
+        // Hors ligne de mire -> 1 pas
+        orange.setCoordonnees(2, 0);
+        assertEquals(1, orange.preparerTour(plateau));
+        assertFalse(orange.estFrenetique());
+    }
+
     private boolean contient(List<Coordonnees> coords, int x, int y) {
         for (Coordonnees c : coords) {
             if (c.getX() == x && c.getY() == y) {

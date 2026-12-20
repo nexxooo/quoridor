@@ -63,6 +63,12 @@ public class Pacman extends Pion {
         }
     }
 
+    @Override
+    public int preparerTour(Plateau plateau) {
+        return 2;
+    }
+
+    @Override
     public void finDeTour() {
         if (superActiveCeTour) {
             superActiveCeTour = false;

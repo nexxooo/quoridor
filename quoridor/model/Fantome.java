@@ -79,6 +79,18 @@ public class Fantome extends Pion {
         return false;
     }
 
+    @Override
+    public int preparerTour(Plateau plateau) {
+        Coordonnees posPacman = (plateau != null) ? plateau.getPositionPacman() : null;
+        this.estFrenetique = aPacmanEnLigneDeMire(plateau, posPacman);
+        return this.estFrenetique ? 2 : 1;
+    }
+
+    @Override
+    public void finDeTour() {
+        this.estFrenetique = false;
+    }
+
     public void reinitialiserManche(Coordonnees depart) {
         if (depart != null) {
             setCoordonnees(depart.getX(), depart.getY());

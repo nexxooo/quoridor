@@ -77,6 +77,8 @@ class PionTest {
         assertEquals(4, pion.getPositionDepart().getX());
         assertEquals(8, pion.getPositionDepart().getY());
         assertFalse(pion.estFrenetique());
+        assertEquals(1, pion.preparerTour(new Plateau(9)));
+        assertDoesNotThrow(() -> pion.finDeTour());
     }
 
     @Test

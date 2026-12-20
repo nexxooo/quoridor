@@ -325,4 +325,39 @@ public class PlateauPacman extends Plateau {
     public int getScoreFantomes() {
         return (pacman != null) ? (3 - pacman.getVies()) : 0;
     }
+
+    @Override
+    public void preparerMode() {
+        if (listePacGomme.isEmpty()) {
+            initialiserPacGommes();
+        }
+        if (getListeMurs().isEmpty()) {
+            genererMursAleatoires();
+        }
+    }
+
+    @Override
+    public void reinitialiserManche() {
+        if (pacman != null) {
+            pacman.reinitialiserManche(pacman.getPositionDepart());
+        }
+        for (Fantome fantome : listeFantomes) {
+            if (fantome != null) {
+                fantome.reinitialiserManche(fantome.getPositionDepart());
+            }
+        }
+    }
+
+    @Override
+    public Coordonnees getPositionPacman() {
+        if (pacman == null || pacman.estElimine()) {
+            return null;
+        }
+        return pacman.getCoordonnees();
+    }
+
+    @Override
+    public boolean estPacmanElimine() {
+        return pacman != null && pacman.estElimine();
+    }
 }
