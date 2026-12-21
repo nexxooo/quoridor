@@ -1,272 +1,199 @@
-A31 - Projet "Quoridor"
-=======================
+<div align="center">
 
-![](img/boite.jpg) ![](img/plateau.jpg) ![](img/boite_pacman.jpg) ![](img/plateau_pacman.jpg)
+<img src="img/logo_pacman.png" alt="Logo Quoridor" width="420" />
 
-À vous de développer une application mono-joueur du jeu de société "Quoridor" !
+# Quoridor — Édition Classique & Pac-Man
 
-A - Consignes générales
------------------------
+**Implémentation Java Swing du jeu de société Quoridor et de sa variante asymétrique Pac-Man, conçue selon une architecture MVC stricte et testée avec JUnit 5.**
 
-### Pour constituer les équipes
+![Java](https://img.shields.io/badge/Java-17%2B-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Swing](https://img.shields.io/badge/UI-Java%20Swing-212529?style=for-the-badge)
+![Architecture](https://img.shields.io/badge/Architecture-MVC%20%7C%20Observer%20%7C%20Strategy-E54E27?style=for-the-badge)
+![Tests](https://img.shields.io/badge/JUnit%205-70%20tests-2E7D32?style=for-the-badge&logo=junit5&logoColor=white)
 
-- Le projet se fait **en binôme d'étudiants du même groupe TP**.
-- En cas de nombre d'étudiants impair, vous pouvez constituer un monôme ou un trinôme.
+[Aperçu de l'interface](#aperçu-de-linterface) •
+[Fonctionnalités](#fonctionnalités) •
+[Architecture](#architecture--conception) •
+[Installation](#installation--lancement) •
+[Tests](#tests-unitaires)
 
-Commencez par inscrire votre équipe dans ce fichier partagé : <https://seafile.unistra.fr/f/0d16d9c2a758472e973b/>.
+</div>
 
-### Pour démarrer avec le dépôt Git
+---
 
-1. **Créez un groupe `nom1-nom2`** où nom1 et nom2 sont les noms de famille des deux membres de l'équipe.
-2. **Forkez** le dépôt <https://git.unistra.fr/a313/a31-quoridor> dans le groupe créé ci-dessus.
-3. Ajoutez le responsable du module ET votre enseignant de TD/TP comme **Reporter** de votre dépôt
+## Aperçu de l'interface
 
-### Pour toute la durée du projet
+L'interface graphique est réalisée **100 % en Java Swing** (`GridBagLayout`, aucune bibliothèque externe et aucun dessin AWT/Canvas) avec un thème sombre inspiré de la palette arcade jaune et orange.
 
-- Vous devez concevoir avec UML et implémenter en Java le jeu de société "Quoridor", en respectant une **architecture MVC** et en proposant une **interface graphique en Swing**.
-- Vous devez respecter les **principes de conception** et mettre en œuvre les **patrons de conception** vus en cours, **lorsque cela est pertinent**. Attention, il ne s'agit pas d'essayer d'utiliser tous les patrons de conception vus en cours !
-- Il est possible que vous soyez amenés à **renoncer à une partie du développement par manque de temps**. Dans ce cas, il faudra le signaler dans le rapport final (Exemple : "il aurait fallu faire *ceci* mais nous n’avions pas assez de temps et avons préféré nous concentrer sur *cela* parce que ...").
-- Votre dépôt devra être **mis à jour au minimum une fois par semaine** de façon à ce que nous puissions évaluer votre progression sur toute la durée du projet.
+### Menu principal & Configuration
 
-B - Les règles du jeu
----------------------
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="img/screenshots/menu.png" alt="Menu principal Quoridor" />
+      <br /><sub><b>Menu principal</b> — Sélection entre Mode Normal et Mode Pac-Man</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="img/screenshots/parametres.png" alt="Paramètres de partie" />
+      <br /><sub><b>Écran de configuration</b> — Taille de grille, nombre de joueurs et murs</sub>
+    </td>
+  </tr>
+</table>
 
-Elles sont disponibles :
+### Mode Classique (2 & 4 joueurs)
 
-- en version textuelle : [ReglesDuJeu-Quoridor.pdf](./reglesDuJeu/RegleDuJeu-Quoridor.pdf).
-- en vidéo : <https://www.youtube.com/watch?v=cwsZZGmiFQM>.
+<p align="center">
+  <img src="img/screenshots/jeu_classique.png" alt="Plateau de jeu Mode Classique" width="850" />
+  <br /><sub><b>Mode Classique (9×9)</b> — Surlignage en temps réel des déplacements valides, pose de murs entre les cases et suivi des murs/coups par joueur</sub>
+</p>
 
-Pour le mode de jeu Pacman :
+### Mode Pac-Man (asymétrique)
 
-- en version textuelle : [ReglesDuJeu-QuoridorPacman.pdf](./reglesDuJeu/RegleDuJeu-QuoridorPacman.pdf).
-- en vidéo : <https://www.youtube.com/watch?v=cwsZZGmiFQM&t=163s>
+<p align="center">
+  <img src="img/screenshots/jeu_pacman.png" alt="Plateau de jeu Mode Pac-Man" width="850" />
+  <br /><sub><b>Mode Pac-Man (9×9)</b> — 6 murs fixes connexes générés aléatoirement, 4 Super Pac-gommes, 4 Fantômes et panneau de suivi (vies, pas restants, statuts Super / Frénétique)</sub>
+</p>
 
-Vous pouvez y **jouer en ligne** sur <https://playquor.org/>.
+### Fin de partie
 
-### Materiel
+<p align="center">
+  <img src="img/screenshots/fin_partie.png" alt="Écran de fin de partie" width="600" />
+  <br /><sub><b>Écran de fin de partie</b> — Annonce du vainqueur, récapitulatif des scores Pac-Man / Fantômes et relance immédiate sans redémarrer l'application</sub>
+</p>
 
-Ce jeu de société comporte :
+---
 
-- **1 plateau de jeu de 9x9 cases**,
-- **1 pion par joueur**,
-- **20 murs**
+## Fonctionnalités
 
-Pour le mode de jeu Pacman, il y a en plus :
+### Mode Classique (2 et 4 joueurs)
 
-- **1 Pacman**
-- **4 Pac-gommes**
+- **Plateau paramétrable** : grille **9×9** (règles officielles) ou **11×11**.
+- **Gestion des murs** : choix entre **8**, **10** ou **12 murs** par joueur à 2 joueurs ; **5 murs** par joueur à 4 joueurs.
+- **Déplacements complets** :
+  - Déplacement orthogonal d'une case sans franchir de mur.
+  - **Saut face-à-face** par-dessus un pion adverse adjacent.
+  - **Bifurcation latérale** (diagonale) si un mur ou le bord du plateau bloque l'arrière du pion sauté.
+- **Validation stricte des murs** :
+  - Interdiction de chevauchement et de croisement entre deux murs.
+  - **Anti-blocage total par BFS** (*parcours en largeur*) garantissant qu'aucun joueur n'est jamais enfermé sans chemin vers sa ligne d'arrivée.
+- **Fin de partie & Rejouer** : détection automatique dès qu'un joueur atteint le bord opposé à sa position de départ, puis possibilité de relancer immédiatement avec les mêmes paramètres.
 
-C - Les fonctionnalités de base
--------------------------------
+### Mode Pac-Man (1 Pac-Man vs 4 Fantômes)
 
-Vous devez modéliser et implémenter les fonctionalités ci-dessous pour **2 joueurs humains**.
+- **Plateau asymétrique 9×9** avec **6 murs fixes générés aléatoirement** et validés par **BFS** afin d'assurer la connexité complète du plateau.
+- **Pac-Man (3 vies)** :
+  - Se déplace de **2 cases par tour** (un clic par pas, virages autorisés).
+  - Manger une des **4 Super Pac-gommes** active le **Mode Super**, permettant d'éliminer un fantôme en se déplaçant sur sa case.
+- **4 Fantômes** (*Orange, Bleu, Rouge, Rose*) :
+  - Se déplacent d'**1 case** par tour et ne peuvent pas stationner sur une Super Pac-gomme non mangée.
+  - Passent automatiquement en **Mode Frénétique (2 cases)** s'ils ont Pac-Man en ligne droite sans mur entre eux.
+  - Les fantômes éliminés sont retirés du plateau et leur tour est automatiquement sauté.
+- **Collisions & Victoire** :
+  - Si un fantôme attrape Pac-Man hors Mode Super, Pac-Man perd 1 vie et les pions reviennent à leurs positions de départ tout en **conservant les Pac-gommes déjà mangées**.
+  - **Pac-Man gagne** s'il mange les 4 Pac-gommes ; **les Fantômes gagnent** si Pac-Man tombe à 0 vie.
 
-### C1 - Génération de la grille
+---
 
-- Niveau 1 : taille fixe de 9x9 (règles officielles)
-- Niveau 2 : taille paramétrable de 9x9 ou 11x11
+## Architecture & Conception
 
-### C2 - Choix du nombre de murs
+Le projet applique rigoureusement les principes **SOLID** et **GRASP** ainsi qu'une architecture **MVC stricte** :
 
-- Niveau 1 : nombre fixe de 10 murs par joueur (règles officielles)
-- Niveau 2 : possibilité de choisir entre 8, 10 ou 12 murs par joueur
+- **`model`** : encapsule l'intégralité de la logique métier (`Partie`, `Plateau`, `PlateauPacman`, `Pion`, `Pacman`, `Fantome`, `Mur`, `PacGomme`, `Joueur`, `Coordonnees`). Ne dépend **d'aucune classe Swing ou du contrôleur**.
+- **`views`** : fenêtres Swing (`Menu`, `Parametre`, `Jeu`, `Fin`) construites uniquement avec `GridBagLayout`. Les vues n'importent **aucune classe métier** (hormis l'interface `Observer`) et n'échangent que des types primitifs (`int`, `boolean`, `String`) avec le contrôleur.
+- **`controller`** : orchestre la navigation entre écrans, instancie les parties, traduit les clics utilisateur en actions modèle et fournit à la vue les données formatées.
 
-### C3 - Placement des murs
+### Patrons de conception utilisés
 
-- Niveau 1 : N'importe où
-- Niveau 2 : Empêcher le placement d'un mur sur un autre mur
-- Niveau 3 : Empêcher le placement des murs qui bloquent l'adversaire
+| Patron | Participants | Problème résolu |
+| :--- | :--- | :--- |
+| **Observer** | `Observer`, `Plateau` (sujet), `Jeu` (observateur) | Mettre à jour automatiquement l'affichage des pions (`updatePions`) et des murs (`updateMurs`) sans coupler le modèle à Java Swing. |
+| **Strategy** | `ModeStrategy`, `ModeClassique`, `ModePacman`, `Partie` | Isoler les règles propres à chaque mode de jeu dans des stratégies **sans état** (*stateless*) et supporter les tours simples comme multi-pas sans conditionnelles dans `Partie`. |
+| **Polymorphisme** | `Plateau` / `PlateauPacman`, `Pion` / `Pacman` / `Fantome` | Spécialiser les règles de déplacement, de fin de tour et de collision sans aucun `instanceof` dans toute la base de code. |
 
-### C4 - Déplacement des pions
+### Diagramme de classes UML
 
-- Niveau 1 : Permettre tous les déplacements sur une case adjacente libre
-- Niveau 2 : Empêcher de franchir un mur
-- Niveau 3 : Gérer les sauts au-dessus d'un joueur
+<p align="center">
+  <img src="img/uml.png" alt="Diagramme de classes UML du projet Quoridor" />
+</p>
 
-### C5 - Détection de la fin de partie
+> Source PlantUML (`strictuml`) disponible dans [quoridor/Projet.puml](quoridor/Projet.puml).
 
-Lorsqu'un joueur a atteint le bord opposé à son départ
+---
 
-### C6 - Possibilité de recommencer une partie à la fin d'une partie
+## Installation & Lancement
 
-- Niveau 1 : Pas de possibilité de recommencer
-- Niveau 2 : Possibilité de recommencer sans redémarrer l'application
+### Prérequis
 
-> ***Fortement recommandé** : Faites une conception UML qui tient compte de tous les niveaux mais implémentez d'abord le jeu avec tous les niveaux 1 avant d'implémenter les autres niveaux.*
+- **JDK 17 ou supérieur** (développé et testé sous OpenJDK 26)
+- Environnement graphique (Java Swing inclus dans le JDK standard — aucune dépendance externe)
 
-D - Version 4 joueurs
----------------------
+### Compiler et lancer (Linux / macOS)
 
-Proposer une version à **4 joueurs humains**. Il n'y a pas de joueur-ordinateur dans cette configuration.
+```bash
+git clone https://github.com/nexxooo/quoridor.git
+cd quoridor
+mkdir -p out/production/coridor
+javac -d out/production/coridor quoridor/Main.java quoridor/model/*.java quoridor/controller/*.java quoridor/views/*.java
+java -cp out/production/coridor Main
+```
 
-### D1 - Mêmes fonctionnalités qu'à 2 joueurs
+### Compiler et lancer (Windows — PowerShell / CMD)
 
-- Niveau 1 : Certaines fonctionalités de la version 2 joueurs fonctionnent
-- Niveau 2 : Toutes les fonctionnalités de la version 2 joueurs fonctionnent
+```powershell
+git clone https://github.com/nexxooo/quoridor.git
+cd quoridor
+mkdir out\production\coridor
+javac -d out\production\coridor quoridor\Main.java quoridor\model\*.java quoridor\controller\*.java quoridor\views\*.java
+java -cp out\production\coridor Main
+```
 
-E - Version Pacman
-------------------
+> Pour l'importation dans **IntelliJ IDEA** et le guide détaillé, consultez [INSTALL.md](INSTALL.md).
 
-### E1 - Placement des murs
+---
 
-- Niveau 1 : Placement fixe des 6 murs
-- Niveau 2 : Placement aléatoire des 6 murs
-- Niveau 3 : Placement manuel des 6 murs
+## Tests unitaires
 
-### E2 - Déplacement de Pacman
+Le projet embarque **14 classes de tests JUnit 5** (**70 tests unitaires**) couvrant l'ensemble des classes de `model/` et `controller/` : géométrie des murs, sauts et bifurcations, anti-blocage BFS, génération connexe des murs Pac-Man, ligne de mire frénétique, Mode Super, réinitialisation de manche et conditions de victoire.
 
-- Niveau 1 : Avance de 2 cases
-- Niveau 2 : Avance de 3 cases s'il mange une pac-gomme
+```bash
+mkdir -p out/production/coridor out/test/coridor
+javac -d out/production/coridor quoridor/Main.java quoridor/model/*.java quoridor/controller/*.java quoridor/views/*.java
+javac -cp out/production/coridor:lib/junit-platform-console-standalone-1.11.4.jar -d out/test/coridor tests/model/*.java tests/controller/*.java
+java -jar lib/junit-platform-console-standalone-1.11.4.jar execute --class-path out/production/coridor:out/test/coridor --scan-class-path
+```
 
-### E3 - Déplacement des fantômes
+*(Sur Windows, remplacez `:` par `;` dans `-cp` / `--class-path`.)*
 
-- Niveau 1 : Avance de 1 case tout le temps
-- Niveau 2 : Avance de 2 cases s'il a Pacman en ligne de mire
+---
 
-### E4 - Pacman mange un fantôme
+## Structure du projet
 
-- Niveau 0 : Il ne se passe rien
-- Niveau 1 : Il est éliminé
+```text
+quoridor/
+├── README.md                  # Présentation du projet
+├── INSTALL.md                 # Guide d'installation et de prise en main
+├── reglesDuJeu/               # Règles officielles Quoridor & Quoridor Pac-Man (PDF)
+├── img/
+│   ├── screenshots/           # Captures d'écran de l'interface Swing
+│   ├── uml.png                # Diagramme de classes UML
+│   └── *.png                  # Sprites (pions, Pac-Man, fantômes, Pac-gommes, logo)
+├── lib/                       # Runner JUnit 5 Console Standalone (portée TEST)
+├── quoridor/
+│   ├── Main.java              # Point d'entrée de l'application
+│   ├── Projet.puml            # Diagramme UML (PlantUML strictuml)
+│   ├── controller/            # Contrôleur MVC (Controller.java)
+│   ├── model/                 # Modèle métier (Plateau, Partie, ModeStrategy, Pacman, ...)
+│   └── views/                 # Vues Java Swing (Menu, Parametre, Jeu, Fin)
+└── tests/
+    ├── controller/            # Tests unitaires du contrôleur
+    └── model/                 # Tests unitaires du modèle (1 fichier par classe)
+```
 
-### E5 - Un fantôme mange Pacman
+---
 
-- Niveau 0 : Pacman perd une vie
-- Niveau 1 : Pacman perd une vie et le plateau est ré-initialisé
-- Niveau 2 : Pacman perd une vie et le plateau est ré-initialisé sauf les Pac-gommes
+## Auteurs
 
-### E6 - Condition de victoire
+Projet réalisé en binôme dans le cadre du module **A31 — Conception Orientée Objet** (BUT Informatique, IUT Robert Schuman) :
 
-- Niveau 0 : Pas de condition de victoire
-- Niveau 1 : Victoire de Pacman s'il mange toutes les Pac-gommes
-- Niveau 2 : Niveau 1 + Victoire des fantômes si Pacman n'a plus de vies
-
-Bonus - Joueur ordinateur
--------------------------
-
-Proposer de **jouer en mode 2 joueurs, à 1 humain vs. 1 ordinateur**.
-
-### Bonus1 - Choix de l'ordinateur entre déplacement et placement d'un mur
-
-- Niveau 1 : Choix aléatoire
-- Niveau 2 : Reproduire le choix du joueur humain
-- Niveau 3 : Choix basé sur une stratégie non aléatoire
-
-### Bonus2 - Placement des murs par l'ordinateur
-
-- Niveau 1 : Placement fixe (suite des emplacements codée "en dur")
-- Niveau 2 : Placement aléatoire
-- Niveau 3 : Placement en suivant une stratégie pour bloquer le joueur humain
-
-### Bonus3 - Déplacements de l'ordinateur
-
-- Niveau 1 : Déplacementsd aléatoires
-- Niveau 2 : Déplacement en essayant d'abord d'aller vers l'avant
-- Niveau 3 : Déplacement en se dirigeant vers le chemin le plus court
-
-
-G - L'interface graphique
--------------------------
-
-Votre application doit proposer 4 écrans :
-
-- un **écran de configuration** pour choisir les paramètres de la partie,
-- un **écran principal** qui permet de jouer une partie,
-- un **écran de fin de partie**.
-
-### G1 - Écran de configuration
-
-Il doit permettre de choisir :
-
-- la taille de la grille
-- le nombre de murs de par joueur
-- le mode de jeu (classique ou Pacman)
-- le nombre de joueurs si mode classique
-- si on joue contre l'ordinateur si mode de jeu classique en version 2 joueurs
-
-Un bouton doit permettre de passer à l'écran de placement.
-
-### G2 - Écran de placement
-
-Il doit être proposé lorsqu'on est en mode Pacman avec, pour les murs :
-
-- un placement fixe intial (celui des [règles du jeu](./reglesDuJeu/RegleDuJeu-QuoridorPacman.pdf))
-- un bouton pour générer un nouveau placement aléatoire (si niveau 2 de la [fonctionnalité F1](#c3-placement-des-murs))
-- une façon ergonomique de placer ses différents murs (si niveau 3 de la [fonctionnalité F1](#c3-placement-des-murs))
-
-Un bouton doit permettre de démarrer la partie et passer à l'écran principal.
-
-### G3 - Écran principal
-
-L'écran principal doit afficher :
-
-- le plateau de jeu
-- pour chaque joueur :
-  - le nombre de murs qu'il a placé et qu'il luji reste à placer
-  - le nombre de déplacements qu'il a fait
-- en mode Pacman :
-  - le nombre de vie restantes à Pacman
-  - le nombre de Pac-gommes mangées par Pacman
-
-**Le plateau doit permettre de visualiser** :
-
-- les emplacements des cases et des murs
-- les pions des joueurs
-- si un mur est présent ou non
-- qui est le joueur actif
-- pour la version Pacman :
-  - si le pion est Pacman ou un fantôme
-  - si la case contient une Pac-gomme
-
-À son tour, **le joueur humain doit pouvoir réaliser les actions suivantes** :
-
-- cliquer sur l'emplacement d'une case libre pour y déplacer le pion actif
-- cliquer sur l'emplacement d'un mur libre pour en poser un
-
-Le **tour de l'ordinateur** doit être visualisé de façon ergonomique : le joueur humain doit se rendre compte que l'ordinateur a joué et comprendre quelle action il a effectué.
-
-### G4 - Écran de fin de partie
-
-Si la fin de partie est détectée, cet écran doit s'afficher et :
-
-- annonce le vainqueur
-- dans le mode Pacman :
-  - indiquer le score de Pacman (nombre de Pac-gommes mangées)
-  - indiquer le score des fantômes (nombre de fois où ils ont mangé Pacman)
-- proposer de recommencer la partie (si fonctionnalité [C6](#c6-possibilité-de-recommencer-une-partie-a-la-fin-dune-partie))
-
-Les rendus
-----------
-
-### 1er rendu
-
-Date limite : le dimanche **22/11 à 23h59**
-
-Documents :
-
-- le **diagramme de classes** UML
-  - le package `model` doit être décrit en anticipant tout le développement
-  - les packages `controller` et `view` doivent proposer une version de base avec les classes minimales mais peuvent être incomplets
-- le **code source**
-- un **rapport** pour expliquer vos choix de conception
-
-Le rendu est à faire sur votre dépôt Git **sur une branche nommée `rendu1`**.
-
-### 2ème rendu
-
-Date limite : le dimanche **20/12 à 23h59**
-
-Documents :
-
-- le **diagramme de classes** UML qui doit :
-  - représenter l'intégralité de votre application
-  - être entièrement cohérent avec le code
-- le **code source**
-- un **mode d'emploi** nommé `INSTALL.md` à la racine de votre projet, qui explique comment compiler, installer et lancer votre application
-- un **rapport** pour présenter vos nouveaux choix de conception depuis le 1er rendu et expliquer les raisons des évolutions des choix de conception qui avaient été annoncés au 1er rendu.
-
-Le rendu est à faire sur votre dépôt Git **sur une branche nommé `rendu2`**.
-
-### Précisions
-
-- Vos diagrammes UML doivent être au format PlantUML,
-- À la fin du projet, votre dépôt devra contenir au minimum une branche `rendu1` et une branche `rendu2`. Ce seront les seules branches évaluées. Vous êtes libre de gérer le reste de votre dépôt comme vous le souhaitez.
+- **Fabio Longo** — [@nexxooo](https://github.com/nexxooo)
+- **Ethan Soobrayen**

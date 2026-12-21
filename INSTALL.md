@@ -105,9 +105,7 @@ Faites un clic droit sur le dossier `tests/` puis **Run 'All Tests'**.
 ```text
 coridor/
 ├── INSTALL.md            # Ce mode d'emploi
-├── README.md             # Sujet et spécifications du projet
-├── rapport_1.pdf         # Rapport de conception (rendu 1)
-├── rapport_2.pdf         # Rapport final de conception (rendu 2)
+├── README.md             # Présentation du projet
 ├── img/                  # Sprites (pions, Pac-Man, fantômes, Pac-gommes, logo)
 ├── lib/                  # JUnit 5 Console Standalone (portée TEST uniquement)
 ├── quoridor/
